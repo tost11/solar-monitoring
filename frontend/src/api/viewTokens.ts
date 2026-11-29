@@ -69,7 +69,7 @@ export function getActivePassword(systemId: string): string | null {
 
 const RESERVED_SEGMENTS = new Set([
   "public", "edit", "tokens", "search", "status", "statistics", "share-links",
-  "allManager", "addManageBy", "deleteManager", "delete", "redeem", "validate"
+  "allManager", "addManageBy", "deleteManager", "delete", "validate"
 ]);
 
 // Returns the stored password for the system targeted by a request path, or null.

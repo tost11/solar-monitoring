@@ -2,6 +2,8 @@ package de.tostsoft.solarmonitoring.app.solarsystem.token;
 
 import de.tostsoft.solarmonitoring.app.dtos.solarsystem.sharelink.ShareLinkCreateDTO;
 import de.tostsoft.solarmonitoring.app.dtos.solarsystem.token.CreateAccessTokenDTO;
+import de.tostsoft.solarmonitoring.lib.model.CurrentValues;
+import de.tostsoft.solarmonitoring.lib.model.TotalValues;
 import de.tostsoft.solarmonitoring.lib.model.enums.PublicMode;
 import de.tostsoft.solarmonitoring.lib.model.enums.TokenPurpose;
 import org.junit.jupiter.api.Test;
@@ -103,6 +105,88 @@ public class SolarSystemViewTokenTest extends ShareLinkTestBase {
         assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 
+    // --- data filtering by token level (totalData + currentValues) ---
+
+    private void fillSystemData() {
+        var sys = getSystem();
+        sys.setTotalValues(TotalValues.builder()
+                .producedKWH(100f)
+                .consumedKWH(50f)
+                .gridConsumedKWH(30f)
+                .gridFeedInKWH(20f)
+                .calcConsumedKWH(40f)
+                .producedKWHPrice(10f)
+                .consumedKWHPrice(5f)
+                .gridConsumedKWHPrice(3f)
+                .gridFeedInKWHPrice(2f)
+                .calcConsumedKWHPrice(4f)
+                .build());
+        sys.setCurrentValues(CurrentValues.builder()
+                .lastSet(System.currentTimeMillis())
+                .inputWatt(1f)
+                .outputWatt(2f)
+                .gridWatt(3f)
+                .batteryVoltage(40f)
+                .batteryPercentage(50f)
+                .batteryWatt(6f)
+                .build());
+        solarSystemRepository.save(sys);
+    }
+
+    @Test
+    public void productionToken_influxData_hidesConsumptionAndPrices() {
+        fillSystemData();
+        var token = createViewToken("PRODUCTION");
+        var resp = doRequest("api/influx/latest?systemId=" + system.getId() + "&duration=5", HttpMethod.GET, Map.of("X-View-Token", token));
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var root = tree(resp);
+
+        var total = root.path("totalData");
+        assertThat(total.path("producedKWH").asInt()).isEqualTo(100);
+        assertThat(total.path("consumedKWH").isMissingNode()).isTrue();
+        assertThat(total.path("gridConsumedKWH").isMissingNode()).isTrue();
+        assertThat(total.path("gridFeedInKWH").isMissingNode()).isTrue();
+        assertThat(total.path("calcOverallConsumedKWH").isMissingNode()).isTrue();
+        assertThat(total.path("producedKWHPrice").isMissingNode()).isTrue();
+        assertThat(total.path("consumedKWHPrice").isMissingNode()).isTrue();
+
+        var current = root.path("currentValues");
+        assertThat(current.path("inputWatt").asInt()).isEqualTo(1);
+        assertThat(current.path("outputWatt").isMissingNode()).isTrue();
+        assertThat(current.path("gridWatt").isMissingNode()).isTrue();
+        assertThat(current.path("batteryVoltage").isMissingNode()).isTrue();
+        assertThat(current.path("batteryPercentage").isMissingNode()).isTrue();
+        assertThat(current.path("batteryWatt").isMissingNode()).isTrue();
+    }
+
+    @Test
+    public void allToken_influxData_includesConsumptionWithoutPrices() {
+        fillSystemData();
+        var token = createViewToken("ALL");
+        var resp = doRequest("api/influx/latest?systemId=" + system.getId() + "&duration=5", HttpMethod.GET, Map.of("X-View-Token", token));
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var root = tree(resp);
+
+        var total = root.path("totalData");
+        assertThat(total.path("producedKWH").asInt()).isEqualTo(100);
+        assertThat(total.path("consumedKWH").asInt()).isEqualTo(50);
+        assertThat(total.path("gridConsumedKWH").asInt()).isEqualTo(30);
+        assertThat(total.path("gridFeedInKWH").asInt()).isEqualTo(20);
+        assertThat(total.path("calcOverallConsumedKWH").asInt()).isEqualTo(40);
+        assertThat(total.path("producedKWHPrice").isMissingNode()).isTrue();
+        assertThat(total.path("consumedKWHPrice").isMissingNode()).isTrue();
+        assertThat(total.path("gridConsumedKWHPrice").isMissingNode()).isTrue();
+        assertThat(total.path("gridFeedInKWHPrice").isMissingNode()).isTrue();
+
+        var current = root.path("currentValues");
+        assertThat(current.path("inputWatt").asInt()).isEqualTo(1);
+        assertThat(current.path("outputWatt").asInt()).isEqualTo(2);
+        assertThat(current.path("gridWatt").asInt()).isEqualTo(3);
+        assertThat(current.path("batteryVoltage").asInt()).isEqualTo(40);
+        assertThat(current.path("batteryPercentage").asInt()).isEqualTo(50);
+        assertThat(current.path("batteryWatt").asInt()).isEqualTo(6);
+    }
+
     // --- token grants more access than the public mode ---
 
     @Test
@@ -149,6 +233,17 @@ public class SolarSystemViewTokenTest extends ShareLinkTestBase {
         var node = tree(resp);
         assertThat(node.get("valid").asBoolean()).isTrue();
         assertThat(node.get("level").asText()).isEqualTo("ALL");
+    }
+
+    @Test
+    public void validateToken_productionLevel_returnsProductionLevel() {
+        var token = createViewToken("PRODUCTION");
+        var resp = doRestRequest("api/system/public/tokens/validate",
+                Map.of("systemId", system.getId(), "password", token), HttpMethod.POST);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var node = tree(resp);
+        assertThat(node.get("valid").asBoolean()).isTrue();
+        assertThat(node.get("level").asText()).isEqualTo("PRODUCTION");
     }
 
     @Test

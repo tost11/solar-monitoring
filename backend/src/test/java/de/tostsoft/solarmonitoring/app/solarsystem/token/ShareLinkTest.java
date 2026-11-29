@@ -116,6 +116,29 @@ public class ShareLinkTest extends ShareLinkTestBase {
         assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
 
+    @Test
+    public void list_returnsLevelRemainingUsagesAndNotes() {
+        var link = createLink(ownerJwt, ShareLinkCreateDTO.builder()
+                .level("PRODUCTION")
+                .maxUses(5)
+                .notes("team access")
+                .build());
+        var secret = link.get("secret").asText();
+        assertThat(resolve(system.getId(), secret).get("valid").asBoolean()).isTrue();
+        assertThat(resolve(system.getId(), secret).get("valid").asBoolean()).isTrue();
+
+        var list = doRequest("api/system/share-links/" + system.getId(), HttpMethod.GET, authHeader(ownerJwt));
+        assertThat(list.getStatusCode()).isEqualTo(HttpStatus.OK);
+        var entry = tree(list).get(0);
+        assertThat(entry.get("id").asText()).isEqualTo(link.get("id").asText());
+        assertThat(entry.get("level").asText()).isEqualTo("PRODUCTION");
+        assertThat(entry.get("remainingUsages").asInt()).isEqualTo(3);
+        assertThat(entry.get("notes").asText()).isEqualTo("team access");
+        assertThat(entry.get("manual").asBoolean()).isFalse();
+        assertThat(entry.get("revoked").asBoolean()).isFalse();
+        assertThat(entry.get("secret").isNull()).isTrue();
+    }
+
     // --- RESOLVE ---
 
     @Test
@@ -266,6 +289,7 @@ public class ShareLinkTest extends ShareLinkTestBase {
         var link = createLink(ownerJwt, ShareLinkCreateDTO.builder().level("PRODUCTION").build());
         var res = resolve(system.getId(), link.get("secret").asText());
 
+        assertThat(res.get("level").asText()).isEqualTo("PRODUCTION");
         var data = getPublicSystem(res.get("password").asText());
         assertThat(data.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(tree(data).path("publicFlagOnlyProduction").asBoolean(false)).isTrue();
