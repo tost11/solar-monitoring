@@ -2,10 +2,11 @@ import React from 'react';
 import {Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import {TimeAndDuration} from "./time/TimeAndDateSelector";
 import {formatDefaultValueWithUnit, getGraphColourByIndex} from "./utils/GraphUtils";
+import {GraphDataSample} from "../api/GraphAPI";
 import moment from "moment-timezone";
 
 export interface BarGraphData{
-  data:any[]
+  data:GraphDataSample[]
 }
 
 export interface BarGraphProps{
@@ -21,9 +22,6 @@ export interface BarGraphProps{
 }
 
 export default function DayBarGraph({valueNameOverrides,colors,timezone,timeRange,graphData,labels,unit,multFactor,_negativeColours}:BarGraphProps) {
-
-  //console.log("Graph data day: ",graphData)
-  //console.log("Graph data timerange: ",timeRange)
 
   const getValueNameOverrides = (key:string)=>{
     if(!valueNameOverrides){
@@ -76,16 +74,16 @@ export default function DayBarGraph({valueNameOverrides,colors,timezone,timeRang
                    return (timezone?moment(unixTime).tz(timezone).local(false):moment(unixTime)).format('DD.MM')}
                  }/>
           <YAxis tickFormatter={value => formatValue(value)}/>
-          <Tooltip formatter = {(value:any, name:string) => {
+          <Tooltip formatter = {(value, name) => {
             if (value === undefined || value === null) return ['', ''];
-            return [formatValue(Number(value)), getValueNameOverrides(name)]
+            return [formatValue(Number(value)), name != null ? getValueNameOverrides(String(name)) : '']
           }} labelFormatter={(unixTime) => moment(unixTime).format('yyyy-MM-DD')}/>
           <Legend formatter={(value, _entry, _index) =>
             <span>{getValueNameOverrides(value)}</span>}/>
           {labels.map((l,index)=>{
             return <Bar fill={colors?colors[index]:getGraphColourByIndex(index)} key={index} type="monotone" dataKey={l}>){
               realData.map((entry, i) => {
-                return <Cell key={i} fill={entry[l] >= 0 && colors ? colors[index]:getGraphColourByIndex(index)}/>
+                return <Cell key={i} fill={Number(entry[l]) >= 0 && colors ? colors[index]:getGraphColourByIndex(index)}/>
               })}</Bar>})}
         </BarChart>
       </ResponsiveContainer>

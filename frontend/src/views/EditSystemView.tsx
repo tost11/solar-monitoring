@@ -11,7 +11,6 @@ import CreateSystemView from "./CreateSystemView";
 import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
 import TextField from "@mui/material/TextField";
-import {toast} from "react-toastify";
 import ManagersOfTheSystem from "../Component/ManagersOfTheSystem";
 import SetStatusList from "../Component/SetStatusList";
 import TagModal from "../Component/TagModal";
@@ -20,7 +19,7 @@ import TagView from "../Component/TagView";
 import {useTranslation} from "react-i18next";
 import TokenManagement from "../Component/TokenManagement";
 
-type EditSystemData = EditSolarSystemDTO & {id: string, managers?: any, status?: any, tags?: TagDTO[]};
+type EditSystemData = EditSolarSystemDTO & {id: string};
 
 export default function EditSystemView() {
   const { t } = useTranslation();
@@ -35,25 +34,24 @@ export default function EditSystemView() {
 
   useEffect(() => {
     if (params.id) {
-      console.log("Fetching system for edit with id:", params.id)
       getSystemForEdit(params.id).then((res) => {
-        console.log("EditSystemView received data:", res)
-        console.log("Data type:", typeof res)
-        console.log("Data keys:", res ? Object.keys(res) : "no data")
-        setData(res as any)
-        if((res as any)?.status?.booleans){
-          setBooleanStatus((res as any).status.booleans)
+        setData(res as EditSystemData)
+        if(res.status?.booleans){
+          setBooleanStatus(res.status.booleans)
         }
       }).catch(err => {
         console.error("Error loading system for edit:", err)
         console.error("Error details:", err.message, err.stack)
       })
     }
-  }, [])
+  }, [params.id])
 
   const addTagToSystem = (tag:TagDTO)=>{
-    apiAddTagToSystem(data?.id,tag.id).then(()=>{
-      let newData = {...data} as any
+    if (!data) {
+      return
+    }
+    apiAddTagToSystem(data.id,tag.id).then(()=>{
+      let newData = {...data}
       if (!newData.tags) newData.tags = []
       newData.tags.push(tag);
       setData(newData);
@@ -62,9 +60,12 @@ export default function EditSystemView() {
   }
 
   const deleteTagFromSystem = (tag:TagDTO)=>{
-    apiRemoveTagFromSystem(data?.id,tag.id).then(()=>{
-      let newData = {...data} as any
-      let newTags = []
+    if (!data) {
+      return
+    }
+    apiRemoveTagFromSystem(data.id,tag.id).then(()=>{
+      let newData = {...data}
+      let newTags: TagDTO[] = []
       for (let t of newData.tags || []) {
         if(t.id !== tag.id){
           newTags.push(t);

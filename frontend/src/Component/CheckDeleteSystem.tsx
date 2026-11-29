@@ -3,7 +3,7 @@ import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogTitle from "@mui/material/DialogTitle";
 import {deleteSystem} from "../api/SolarSystemAPI";
-import React from "react";
+import React, {useEffect, useRef} from "react";
 import {useTranslation} from "react-i18next";
 
 interface CheckDeleteSystemProps {
@@ -15,6 +15,13 @@ interface CheckDeleteSystemProps {
 export default function CheckDeleteSystem({onClose,open,systemId}:CheckDeleteSystemProps){
 
   var { t } = useTranslation();
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      closeButtonRef.current?.focus();
+    }
+  }, [open]);
 
   return<div>
     <Dialog
@@ -27,7 +34,7 @@ export default function CheckDeleteSystem({onClose,open,systemId}:CheckDeleteSys
       </DialogTitle>
 
       <DialogActions>
-        <Button autoFocus onClick={()=>{
+        <Button ref={closeButtonRef} onClick={()=>{
           onClose()}
         } color="primary">
           {t("common.yes")}

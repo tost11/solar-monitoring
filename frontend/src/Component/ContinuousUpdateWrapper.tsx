@@ -17,7 +17,6 @@ export default function ContinuousUpdateWrapper({fetchTimout,updateCallback,acti
 
   const timoutCallback = async () => {
     timer.current = setTimeout(timoutCallback, fetchTimout)
-    //console.log("new timeout started: ", timer)
 
     var last = lastSuccessfulCall.current
 
@@ -42,14 +41,12 @@ export default function ContinuousUpdateWrapper({fetchTimout,updateCallback,acti
 
   const internalClearTimeout=()=>{
     if(timer.current != undefined){
-      //console.log("Clearing timer (may be old)",timer.current)
       clearTimeout(timer.current)
       timer.current = undefined
     }
   }
 
   const startNewTimeout= () => {
-    //console.log("timeout started: ",timer)
     timer.current = setTimeout(timoutCallback, fetchTimout)
     lastSuccessfulCall.current = moment()
   }
@@ -58,10 +55,12 @@ export default function ContinuousUpdateWrapper({fetchTimout,updateCallback,acti
     startNewTimeout();
 
     return internalClearTimeout;
+    // the self-scheduling timeout chain intentionally keeps the mount-render
+    // callbacks; re-running this effect on every render would reset the interval
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(()=>{
-    //console.log("Active changed")
     if(active){
       if(timer.current == undefined){
         startNewTimeout();
@@ -71,6 +70,9 @@ export default function ContinuousUpdateWrapper({fetchTimout,updateCallback,acti
         internalClearTimeout();
       }
     }
+    // startNewTimeout changes identity on every parent render (inline lambdas
+    // in props); re-running this guarded effect on every render would be a no-op
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   },[active])
 
   return<>

@@ -23,7 +23,7 @@ export default function SettingsView() {
 
   const loadTable = () => {
     findUsersForSettings(searchName).then((r) => {
-      {r != null &&
+      if (r != null) {
         setUserList(r)
       }
     })
@@ -35,24 +35,28 @@ export default function SettingsView() {
     setTimer(setTimeout(v,400))
   }
 
+  const onSearchNameChange = (value: string) => {
+    setSearchName(value)
+    setSelectUser(undefined)
+    if (value == "") {
+      if (timer) {
+        clearTimeout(timer)
+      }
+      setTimer(null)
+      setUserList([])
+    } else {
+      setNewTimer(() => {
+        loadTable()
+      })
+    }
+  }
+
   useEffect(()=>{
     fetchApplicationConfig().then(setConfig)
   },[])
 
-  useEffect(() => {
-    {searchName != "" &&
-    setNewTimer(()=> {
-      loadTable()
-    })
-    }
-    {searchName == ""&&
-    setUserList([])}
-
-  }, [searchName])
-
   const changeRegistration = ()=>{
-    // @ts-ignore
-    let newVal = !config.isRegistrationEnabled;
+    let newVal = !config?.isRegistrationEnabled;
     fetchSetRegistration(newVal).then(()=> {
       setConfig({...config, isRegistrationEnabled: newVal})
     })
@@ -76,10 +80,7 @@ export default function SettingsView() {
       {selectUser}
     </Alert>}
     <TextField className={"Input"} type="text" name="UserName" value={searchName}
-               placeholder="Search for User" onChange={(event) => {
-      setSearchName(event.target.value as string)
-      setSelectUser(undefined)
-    }}/>
+               placeholder="Search for User" onChange={(event) => onSearchNameChange(event.target.value as string)}/>
     {userList &&
       <UserTable userList={userList} setSelectUser={setSelectUser} selectUser={selectUser}/>
     }
@@ -89,22 +90,20 @@ export default function SettingsView() {
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <b>{t("common.username")}:</b>
           <TextField className={"Input"} type="text" value={selectUser.name} onChange={(event) => {
-              // @ts-ignore
-              setSelectUser(preventUser=>({
-                ...preventUser,
+              setSelectUser({
+                ...selectUser,
                 name:event.target.value as string
-              }));
+              });
             }
           }/>
         </Stack>
       <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
         <b>{t("common.mail")}:</b>
         <TextField className={"Input"} type="text" value={selectUser.mail} onChange={(event) => {
-          // @ts-ignore
-          setSelectUser(preventUser=>({
-            ...preventUser,
+          setSelectUser({
+            ...selectUser,
             mail:event.target.value as string
-          }));
+          });
         }
         }/>
       </Stack>
@@ -112,25 +111,23 @@ export default function SettingsView() {
           <b>{t("views.settings.max_systems")}:</b>
           <TextField className={"Input"} type="number" name="numberOfMaxSystems" value={selectUser.numAllowedSystems}
                      placeholder="Witch User make to Admin" onChange={(event) => {
-              {!isNaN(Number(event.target.value))&&
-              // @ts-ignore
-              setSelectUser(preventUser=> ({
-                ...preventUser,
-              numAllowedSystems: Number(event.target.value)
-              }))
-            }
-          }}/>
+               if (!isNaN(Number(event.target.value))) {
+                 setSelectUser({
+                   ...selectUser,
+                   numAllowedSystems: Number(event.target.value)
+                 })
+               }
+             }}/>
         </Stack>
 
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <b>{t("views.settings.admin")}:</b>
           <Typography>{t("common.no")}</Typography>
           <Switch checked={selectUser.admin} onChange={() => {
-            // @ts-ignore
-            setSelectUser((preventUser) => ({
-              ...preventUser,
-              admin: !selectUser?.admin
-            }))
+            setSelectUser({
+              ...selectUser,
+              admin: !selectUser.admin
+            })
           }}/>
           <Typography>{t("common.yes")}</Typography>
         </Stack>
@@ -138,17 +135,16 @@ export default function SettingsView() {
           <b>{t("views.settings.deleted")}:</b>
           <Typography>{t("common.no")}</Typography>
           <Switch checked={selectUser.deleted} onChange={() => {
-            // @ts-ignore
-            setSelectUser((preventUser) => ({
-              ...preventUser,
-              deleted: !selectUser?.deleted
-            }))
+            setSelectUser({
+              ...selectUser,
+              deleted: !selectUser.deleted
+            })
           }}/>
           <Typography>{t("common.yes")}</Typography>
         </Stack>
 
         <Button variant="outlined" onClick={() => {
-          editUserAdmin(selectUser).then((r) => {
+          editUserAdmin(selectUser).then(() => {
             loadTable()
             setSelectUser(undefined)
           })

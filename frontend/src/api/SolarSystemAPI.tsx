@@ -108,6 +108,9 @@ export interface EditSolarSystemDTO {
   namings: NamingsDTO;
   deyeSunSerialNumbers?: string;
   calculateCombinedValuesAfterwards?: boolean;
+  status?: AllStatus;
+  managers?: ManagerDTO[];
+  tags?: TagDTO[];
   tokens?: AccessTokenResponseDTO[];
 }
 
@@ -291,14 +294,6 @@ export interface MultSolarSystemDTO{
   viewName: string
 }
 
-export interface PagedResponse<T> {
-  content: T[];
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-}
-
 export interface SolarSystemSearchParams{
   public?: boolean,
   name?: string,
@@ -322,7 +317,7 @@ export function searchSystems(search:SolarSystemSearchParams):Promise<PagedRespo
   return doRequest<PagedResponse<SolarSystemListDTO>>(window.location.origin+"/api/system/search","POST",search)
 }
 
-export function patchSystem(dto:EditSolarSystemDTO):Promise<ManagesSolarSystemDTO> {
+export function patchSystem(dto:EditSolarSystemDTO):Promise<EditSolarSystemDTO> {
   return doRequest(window.location.origin + "/api/system/edit", "POST", dto)
 }
 
@@ -429,7 +424,7 @@ export function getStartPageData():Promise<StartPageDataDTO>{
   return doRequest<StartPageDataDTO>(window.location.origin+"/api/tags/startpage","GET")
 }
 
-export function findTagsById(ids:String[]):Promise<TagDTO[]>{
+export function findTagsById(ids:string[]):Promise<TagDTO[]>{
   if(!ids || ids.length == 0) {
     return new Promise((resolve, _reject) => resolve([]));
   }

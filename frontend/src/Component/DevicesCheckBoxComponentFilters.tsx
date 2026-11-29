@@ -49,12 +49,8 @@ export default function DevicesCheckBoxComponentFilters({devices,showCombined,se
       return true;
     }
 
-    let dev = null
-    Object.entries(devices).forEach(([_k,v])=>{
-      dev = v;
-    });
+    const dev = Object.values(devices)[0] ?? null
     if(dev != null) {
-      // @ts-ignore
       return dev.inputDCIds.length + dev.inputACIds.length  + dev.batteryIds.length  + dev.outputDCIds.length  + dev.outputDCIds.length  + dev.gridIds.length  > 1;
     }
     return false;

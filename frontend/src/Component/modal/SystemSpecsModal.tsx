@@ -47,7 +47,7 @@ export default function SystemSpecsModal({
     const typeMap: Record<SolarSystemType, string> = {
       [SolarSystemType.SELFMADE]: 'components.solarsystem.types.selfmade',
       [SolarSystemType.SIMPLE]: 'components.solarsystem.types.simple',
-      [SolarSystemType.VERY_SIMPLE]: 'components.solarsystem.types.very-simple',
+      [SolarSystemType.VERY_SIMPLE]: 'components.solarsystem.types.very_simple',
       [SolarSystemType.GRID]: 'components.solarsystem.types.grid',
       [SolarSystemType.GRID_BATTERY]: 'components.solarsystem.types.grid_battery',
     };

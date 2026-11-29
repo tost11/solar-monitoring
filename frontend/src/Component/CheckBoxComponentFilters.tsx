@@ -17,7 +17,6 @@ export default function CheckBoxComponentFilters({systemIds,checkSystemIds,setCh
   var { t } = useTranslation();
 
   const changeIdSelection = (id:string,on:Set<string>,set:(v:Set<string>)=>void)=>{
-    //@ts-ignore
     var newSelection = new Set<string>(on)
     if(newSelection.has(id)){
       newSelection.delete(id)

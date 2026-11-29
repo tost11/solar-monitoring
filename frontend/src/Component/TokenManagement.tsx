@@ -1,4 +1,4 @@
-import React, {useContext, useState} from "react";
+import React, {useCallback, useContext, useEffect, useRef, useState} from "react";
 import {
   AccessTokenResponseDTO,
   CreateAccessTokenDTO,
@@ -127,6 +127,21 @@ export default function TokenManagement({systemId, initialTokens}: TokenManageme
   const [editExpiry, setEditExpiry] = useState<moment.Moment | null>(null);
   const [regenerateConfirmStep, setRegenerateConfirmStep] = useState<0 | 1>(0);
 
+  const createNameRef = useRef<HTMLInputElement>(null);
+  const editNameRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (createDialogOpen) {
+      createNameRef.current?.focus();
+    }
+  }, [createDialogOpen]);
+
+  useEffect(() => {
+    if (editToken) {
+      editNameRef.current?.focus();
+    }
+  }, [editToken]);
+
   // Access links state
   const [shareLinks, setShareLinks] = useState<ShareLinkResponseDTO[]>([]);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
@@ -142,13 +157,13 @@ export default function TokenManagement({systemId, initialTokens}: TokenManageme
   const [shareSecret, setShareSecret] = useState("");
   const [shareSecretVisible, setShareSecretVisible] = useState(false);
 
-  const loadShareLinks = () => {
+  const loadShareLinks = useCallback(() => {
     listShareLinks(systemId).then(setShareLinks).catch(() => {});
-  };
+  }, [systemId, setShareLinks]);
 
   React.useEffect(() => {
     loadShareLinks();
-  }, [systemId]);
+  }, [loadShareLinks]);
 
   const handleCreate = () => {
     const error = validateTokenName(newName);
@@ -684,6 +699,7 @@ export default function TokenManagement({systemId, initialTokens}: TokenManageme
         <DialogContent>
           <div style={{display: "flex", flexDirection: "column", gap: "16px", marginTop: "8px"}}>
             <TextField
+              ref={createNameRef}
               label={t("views.edit_system.tokens_name_label")}
               value={newName}
               onChange={(e) => {
@@ -693,7 +709,6 @@ export default function TokenManagement({systemId, initialTokens}: TokenManageme
               error={!!newNameError}
               helperText={newNameError}
               fullWidth
-              autoFocus
             />
             <FormControl fullWidth>
               <InputLabel>{t("views.edit_system.tokens_purpose_label")}</InputLabel>
@@ -738,6 +753,7 @@ export default function TokenManagement({systemId, initialTokens}: TokenManageme
         <DialogContent>
           <div style={{display: "flex", flexDirection: "column", gap: "16px", marginTop: "8px"}}>
             <TextField
+              ref={editNameRef}
               label={t("views.edit_system.tokens_name_label")}
               value={editName}
               onChange={(e) => {
@@ -747,7 +763,6 @@ export default function TokenManagement({systemId, initialTokens}: TokenManageme
               error={!!editNameError}
               helperText={editNameError}
               fullWidth
-              autoFocus
             />
             <LocalizationProvider dateAdapter={AdapterMoment}>
               <DatePicker

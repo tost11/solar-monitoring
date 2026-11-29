@@ -13,7 +13,7 @@ import {
 import moment from "moment";
 import {TimeAndDuration} from "./time/TimeAndDateSelector";
 import {formatDefaultValueWithUnit, getGraphColourByIndex} from "./utils/GraphUtils";
-import {GraphDataObject} from "../api/GraphAPI";
+import {GraphDataObject, GraphDataSample} from "../api/GraphAPI";
 
 export interface GraphProps{
   labels: string[]
@@ -28,7 +28,7 @@ export interface GraphProps{
   deviceColours?: string[]
   timezone?  :string,
   valueNameOverrides?: {[key: string]: string}
-  calculatedFields?: {[labelName: string]: (dataPoint: any) => number | null}
+  calculatedFields?: {[labelName: string]: (dataPoint: GraphDataSample) => number | null}
   fillFirstLine?: boolean
 }
 
@@ -84,9 +84,9 @@ export default function LineGraph({defaultDuration,valueNameOverrides,timezone,t
               tickFormatter={value => formatDefaultValueWithUnit(value,unit)}
               domain={[min != undefined ? min : 'dataMin' , max != undefined ? max : 'dataMax' ]}
           />
-          <Tooltip formatter={(value:any, name:string) => {
+          <Tooltip formatter={(value, name) => {
             if (value === undefined || value === null) return ['', ''];
-            return [formatDefaultValueWithUnit(Number(value),unit), getValueNameOverrides(name)]
+            return [formatDefaultValueWithUnit(Number(value),unit), name != null ? getValueNameOverrides(String(name)) : '']
           }} labelFormatter={(unixTime) => moment(unixTime).format('yyyy-MM-DD HH:mm')}/>
           {legendOverrideValue ?
             <Legend content={() => <div>{legendOverrideValue}</div>}/>:

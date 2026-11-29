@@ -1,4 +1,4 @@
-import React from "react";
+import React, {useEffect, useRef} from "react";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -17,6 +17,13 @@ interface LogoutProps {
 export default function LoginComponent({setLogin,onClose,open}: LogoutProps) {
 
   const { t } = useTranslation()
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      cancelButtonRef.current?.focus();
+    }
+  }, [open]);
 
   const logout = ()=>{
     setLogin(undefined)
@@ -40,7 +47,7 @@ export default function LoginComponent({setLogin,onClose,open}: LogoutProps) {
       </DialogTitle>
 
       <DialogActions>
-        <Button autoFocus onClick={()=>{
+        <Button ref={cancelButtonRef} onClick={()=>{
           onClose()}
         } color="primary">
           {t("common.cancel")}

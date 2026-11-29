@@ -4,7 +4,6 @@ import Button from "@mui/material/Button";
 import Collapse from "@mui/material/Collapse";
 import Divider from "@mui/material/Divider";
 import FormControl from "@mui/material/FormControl";
-import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
@@ -19,7 +18,6 @@ import {
   createSystem,
   EditSolarSystemDTO,
   patchSystem,
-  SolarSystemDTO,
   SolarSystemPublicMode,
   SolarSystemType,
   updateStatistics
@@ -66,8 +64,6 @@ export default function CreateSystemView({data}: editSystemProps) {
 
   const { t } = useTranslation()
 
-  console.log("CreateSystemView received data:", data)
-
   const [isLoading,setIsLoading] = useState(false)
 
   const [systemName, setSystemName] = useState(
@@ -85,12 +81,12 @@ export default function CreateSystemView({data}: editSystemProps) {
   const [electricityPriceFeedIn, setElectricityPriceFeedIn] = useState(data?.systemInformations?.electricityPriceFeedIn)
   const [maxInstalledSolarPower, setMaxInstalledSolarPower] = useState(data?.systemInformations?.maxInstalledSolarPower)
   const [maxInverterOutputPower, setMaxInverterOutputPower] = useState(data?.systemInformations?.maxInverterOutputPower)
-  const [calculateCombinedValuesAfterwards, setCalculateCombinedValuesAfterwards] = useState(data?.calculateCombinedValuesAfterwards)
+  const [calculateCombinedValuesAfterwards, setCalculateCombinedValuesAfterwards] = useState(data?.calculateCombinedValuesAfterwards ?? false)
   const [defaultDelay, setDefaultDelay] = useState(data?.viewData?.defaultDelay)
-  const [productionForTotalPricing, setProductionForTotalPricing] = useState(data?.viewData?.productionForTotalPricing)
-  const [totalPricingPublicOverride, setTotalPricingPublicOverride] = useState(data?.viewData?.totalPricingPublicOverride)
-  const [hideTotalConsumption, setHideTotalConsumption] = useState(data?.viewData?.hideTotalConsumption)
-  const [showGridInfo, setShowGridInfo] = useState(data?.viewData?.showGridInfo)
+  const [productionForTotalPricing, setProductionForTotalPricing] = useState(data?.viewData?.productionForTotalPricing ?? false)
+  const [totalPricingPublicOverride, setTotalPricingPublicOverride] = useState(data?.viewData?.totalPricingPublicOverride ?? false)
+  const [hideTotalConsumption, setHideTotalConsumption] = useState(data?.viewData?.hideTotalConsumption ?? false)
+  const [showGridInfo, setShowGridInfo] = useState(data?.viewData?.showGridInfo ?? false)
   const [hasTemperature, setHasTemperature] = useState(data?.viewData?.hasTemperature !== undefined ? data.viewData.hasTemperature : false)
   const [batteryVoltage, setBatteryVoltage] = useState(data?.viewData?.batteryVoltage)
   const [maxSolarVoltage, setMaxSolarVoltage] = useState(data?.viewData?.maxSolarVoltage)
@@ -121,7 +117,7 @@ export default function CreateSystemView({data}: editSystemProps) {
     return type == SolarSystemType.SELFMADE || type == SolarSystemType.GRID_BATTERY;
   }
 
-  const parseFloatFromInput = (input:any) => {
+  const parseFloatFromInput = (input:string) => {
     if (input != ""){
       let ret = parseFloat(input);
       if(!isNaN(ret)){
@@ -131,7 +127,7 @@ export default function CreateSystemView({data}: editSystemProps) {
     return undefined;
   }
 
-  const parseIntFromInput = (input:any) => {
+  const parseIntFromInput = (input:string) => {
     if (input != ""){
       let ret = parseInt(input)
       if(!isNaN(ret)){
@@ -218,8 +214,7 @@ export default function CreateSystemView({data}: editSystemProps) {
             value={publicMode}
             label={t("system_common.public_mode")}
             onChange={(event)=>{
-              // @ts-ignore
-              setPublicMode(event.target.value)
+              setPublicMode(event.target.value as SolarSystemPublicMode)
             }}
           >
 
@@ -451,13 +446,17 @@ export default function CreateSystemView({data}: editSystemProps) {
         </Button>
       </div>
       <div style={{marginTop: "10px", fontSize: "0.9em", color: "gray"}}>
-        <div style={{display: "flex", alignItems: "center", cursor: "pointer"}} onClick={() => setAvailableFiltersExpanded(!availableFiltersExpanded)}>
-          <IconButton size="small" style={{transform: availableFiltersExpanded ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s'}}>
-            <ExpandMoreIcon />
-          </IconButton>
-          <span>{t("views.create_system.total_filters_available")}</span>
-        </div>
-        <Collapse in={availableFiltersExpanded}>
+        <Button
+          variant="text"
+          onClick={() => setAvailableFiltersExpanded(!availableFiltersExpanded)}
+          aria-expanded={availableFiltersExpanded}
+          aria-controls="available-filters-collapse"
+          startIcon={<ExpandMoreIcon style={{transform: availableFiltersExpanded ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.3s'}}/>}
+          style={{textTransform: "none", justifyContent: "flex-start"}}
+        >
+          {t("views.create_system.total_filters_available")}
+        </Button>
+        <Collapse id="available-filters-collapse" in={availableFiltersExpanded}>
           <div style={{marginLeft: "20px"}}>
             <p>{t("views.create_system.total_filters_help")}</p>
             <ul style={{marginTop: "5px"}}>

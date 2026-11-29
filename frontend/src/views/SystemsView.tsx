@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useRef, useState} from "react";
+import React, {useCallback, useContext, useEffect, useRef, useState} from "react";
 import {
   findTagsById,
   searchSystems,
@@ -64,68 +64,73 @@ function RenderSearchParams({onFilterChange,initData}:RenderSearchParamsProps){
   const [name, setName] = useState(initData.name)
   const [type, setType] = useState(SolarSystemType[initData.type])
   const [isPublic, setIsPublic] = useState(initData.public)
-  const [nameTimeout,setNameTimout] = useState<number|undefined>(undefined)
-  const effect1 = useRef(false);
-  const effect2 = useRef(false);
+  const nameTimeoutRef = useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
 
   const navigate = useNavigate()
 
-  const doUpdate=()=>{
+  const applyFilters = (nextTags:TagDTO[], nextName:string|undefined, nextType:SolarSystemType|undefined, nextIsPublic:boolean|undefined)=>{
 
     let searches = [];
-    if(tags.length > 0){
-      searches.push("tag=" + tags.map(t=>t.id).reduce((pre, next)=>pre + ',' + next))
+    if(nextTags.length > 0){
+      searches.push("tag=" + nextTags.map(t=>t.id).reduce((pre, next)=>pre + ',' + next))
     }
-    if(name && name.length >= 3){
-      searches.push("name=" + name)
+    if(nextName && nextName.length >= 3){
+      searches.push("name=" + nextName)
     }
-    if(type){
-      searches.push("type=" + type)
+    if(nextType){
+      searches.push("type=" + nextType)
     }
-    if(isPublic){
-      searches.push("public=" + (isPublic?"1":"0"))
+    if(nextIsPublic){
+      searches.push("public=" + (nextIsPublic?"1":"0"))
     }
 
     navigate({
-      pathname: location.pathname,
+      pathname: window.location.pathname,
       search: searches.length >0 ? "?"+searches.reduce((pre, next)=>pre + '&' + next): ""
     }, {replace: true})
 
     onFilterChange({
-      public: login ? isPublic : true,
-      name: name,
-      type: type,
-      tags: tags.length === 0 ? undefined : tags.map(t=>t.id)
+      public: login ? nextIsPublic : true,
+      name: nextName,
+      type: nextType,
+      tags: nextTags.length === 0 ? undefined : nextTags.map(t=>t.id)
     })
   }
 
-  useEffect(() => {
-    if(!effect1.current){
-      effect1.current = true
-      return;
+  const handleNameChange = (nextName:string|undefined)=>{
+    setName(nextName)
+    if(nameTimeoutRef.current !== undefined){
+      clearTimeout(nameTimeoutRef.current)
     }
-    doUpdate()
-  }, [tags,type,isPublic]);
+    if(nextName == undefined || nextName.length >= 3){
+      nameTimeoutRef.current = setTimeout(()=>applyFilters(tags, nextName, type, isPublic),500)
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      if(nameTimeoutRef.current !== undefined){
+        clearTimeout(nameTimeoutRef.current)
+      }
+    }
+  }, [])
 
   const addTagToTags = (tag:TagDTO)=>{
     let newData = [...tags]
     newData.push(tag);
     setTags(newData);
+    applyFilters(newData, name, type, isPublic)
   }
 
-  useEffect(() => {
-    if(!effect2.current){
-      effect2.current = true
-      return;
-    }
-    if(nameTimeout !== undefined){
-      clearTimeout(nameTimeout)
-    }
-    if(name == undefined || name.length >= 3){
-      setNameTimout(setTimeout(()=>doUpdate(),500))
-    }
-  }, [name]);
+  const handleTypeChange = (nextType?:SolarSystemType)=>{
+    setType(nextType)
+    applyFilters(tags, name, nextType, isPublic)
+  }
 
+  const handlePublicChange = (nextIsPublic:boolean)=>{
+    setIsPublic(nextIsPublic)
+    applyFilters(tags, name, type, nextIsPublic)
+  }
 
   const deleteTagFromSystem = (tag:TagDTO)=>{
       let newTags = []
@@ -135,6 +140,7 @@ function RenderSearchParams({onFilterChange,initData}:RenderSearchParamsProps){
         }
       }
       setTags(newTags);
+      applyFilters(newTags, name, type, isPublic)
   }
 
   const getNumActiveFilters = ()=>{
@@ -168,15 +174,15 @@ function RenderSearchParams({onFilterChange,initData}:RenderSearchParamsProps){
         <div className="defaultFlex" style={{padding: "10px", paddingTop: "0px"}}>
           <div className="searchParamField">
             <span className="searchParamFieldFirst">{t("common.name")}</span>
-            <div className="searchParamFieldSecond"><TextField helperText={name?.length < 3 ? "search term to short":undefined} error={name?.length < 3} value={name || ""} onChange={(ev)=>setName(ev.target.value.length > 0 ? ev.target.value : undefined)} variant="outlined"/></div>
+            <div className="searchParamFieldSecond"><TextField helperText={name?.length < 3 ? "search term to short":undefined} error={name?.length < 3} value={name || ""} onChange={(ev)=>handleNameChange(ev.target.value.length > 0 ? ev.target.value : undefined)} variant="outlined"/></div>
           </div>
           <div className="searchParamField">
             <span className="searchParamFieldFirst">{t("views.systems_list.system_type")}</span>
-            <div className="searchParamFieldSecond"><SolarSystemTypeSelect preferredWidth="185px" fontSize="large" setSelected={setType} selected={type} renderClear/></div>
+            <div className="searchParamFieldSecond"><SolarSystemTypeSelect preferredWidth="185px" fontSize="large" setSelected={handleTypeChange} selected={type} renderClear/></div>
           </div>
           {login && <div className="searchParamField">
             <span className="searchParamFieldFirst">{t("common.public")}</span>
-            <div className="searchParamFieldSecond"><Switch checked={isPublic} onClick={()=>setIsPublic(!isPublic)}/></div>
+            <div className="searchParamFieldSecond"><Switch checked={isPublic} onClick={()=>handlePublicChange(!isPublic)}/></div>
           </div>}
           <div className="searchParamField">
             <span className="searchParamFieldFirst">{t("common.tags")}<Link style={{marginLeft:"5px",cursor:"pointer"}} underline="none" onClick={()=>setOpen(true)}>{t("views.systems_list.add_tag")}</Link></span>
@@ -194,7 +200,6 @@ export default function SystemsView() {
 
   const [data, setData] = useState<SolarSystemListDTO[]|undefined>(undefined)
   const [compareMap, setCompareMap] = useState(new Map<string,string>())
-  const [initData,setInitData] = useState<RenderSearchParamsPropsInitData|undefined>(undefined);
 
   const [searchParams] = useSearchParams()
 
@@ -215,53 +220,75 @@ export default function SystemsView() {
     { value: "buildingDate", label: t("common.building_date") },
   ];
 
-  const reloadSystems = (searchParams:SolarSystemSearchParams) => {
-    setCompareMap(new Map<string,string>());
+  const {setTotalElements, setTotalPages} = paginationActions
+
+  const reloadSystems = useCallback((params:SolarSystemSearchParams) => {
     searchSystems({
-      ...searchParams,
+      ...params,
       page: paginationState.page,
       size: paginationState.size,
       sortBy: paginationState.sortBy,
       sortOrder: paginationState.sortOrder,
     }).then((res) => {
       setData(res.content);
-      paginationActions.setTotalElements(res.totalElements);
-      paginationActions.setTotalPages(res.totalPages);
+      setCompareMap(new Map<string,string>());
+      setTotalElements(res.totalElements);
+      setTotalPages(res.totalPages);
     })
-  }
+  }, [paginationState.page, paginationState.size, paginationState.sortBy, paginationState.sortOrder, setTotalElements, setTotalPages])
 
-  useEffect(()=> {
-    let initD = {
-      public: searchParams.get("public") === "1",
-      name: searchParams.get("name"),
-      type: SolarSystemType[searchParams.get("type")],
+  const buildInitData = (sp:URLSearchParams) => {
+    return {
+      public: sp.get("public") === "1",
+      name: sp.get("name"),
+      type: SolarSystemType[sp.get("type")],
       tags: []
     } as RenderSearchParamsPropsInitData
-    const ids = searchParams.getAll("tag")
-    if (ids && ids.length > 0) {
-      findTagsById(ids).then(res=>{
-        initD.tags = res;
-        setInitData(initD)
-      })
-    } else {
-      setInitData(initD)
+  }
+
+  const [initData, setInitData] = useState<RenderSearchParamsPropsInitData>(() => buildInitData(searchParams))
+  const [currentFilters, setCurrentFilters] = useState<SolarSystemSearchParams>(() => {
+    const d = buildInitData(searchParams)
+    return {
+      public: d.public,
+      name: d.name,
+      type: d.type,
+      tags: d.tags.map(t=>t.id)
     }
-  }, [])
+  })
+
+  const [tagsReady, setTagsReady] = useState(() => searchParams.getAll("tag").length === 0)
+
+  const tagsFetchedRef = useRef(false)
+  useEffect(() => {
+    if(tagsFetchedRef.current){
+      return
+    }
+    tagsFetchedRef.current = true
+    const ids = searchParams.getAll("tag")
+    if (ids.length > 0) {
+      findTagsById(ids).then(res=>{
+        setInitData(prev => prev ? {...prev, tags: res} : prev)
+        setCurrentFilters(prev => prev ? {...prev, tags: res.map(t=>t.id)} : prev)
+        setTagsReady(true)
+      })
+    }
+  }, [searchParams, setInitData, setCurrentFilters]);
 
   useEffect(() => {
-    if(initData){
-      reloadSystems({
-        public: initData.public,
-        name: initData.name,
-        type: initData.type,
-        tags: initData.tags.map(t=>t.id)
-      })
+    if(tagsReady){
+      reloadSystems(currentFilters)
     }
-  }, [initData, paginationState.page, paginationState.size, paginationState.sortBy, paginationState.sortOrder]);
+  }, [currentFilters, reloadSystems, tagsReady]);
 
   return <div>
-    {initData && data ? <>
-      <RenderSearchParams initData={initData} onFilterChange={reloadSystems}/>
+    {initData && tagsReady && data ? <>
+      <RenderSearchParams initData={initData} onFilterChange={(filters) => {
+        setCurrentFilters(filters);
+        if (paginationState.page !== 0) {
+          paginationActions.setPage(0);
+        }
+      }}/>
 
       <SortControls
         sortBy={paginationState.sortBy}
@@ -296,7 +323,7 @@ export default function SystemsView() {
         />
           <br/>
           {compareMap.size} {t("views.systems_list.selected")}<br/>
-            <Button disabled={compareMap.size<2} variant="contained" style={{marginTop: "20px"}} onClick={e=>{
+            <Button disabled={compareMap.size<2} variant="contained" style={{marginTop: "20px"}} onClick={()=>{
             navigate("/compare?"+crateNavigationParams(compareMap))
           }}>{t("views.systems_list.compare")}</Button>
         </>:

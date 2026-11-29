@@ -7,7 +7,7 @@ import Typography from "@mui/material/Typography";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {MultSolarSystemDTO} from "../../api/SolarSystemAPI";
 import {
-  getCombinedStatisticGraphData, getCombinedStatisticLastTwoDaysGraphData
+  getCombinedStatisticGraphData, GraphDataSample
 } from "../../api/GraphAPI";
 import DayBarGraph, {BarGraphData} from "../DayBarGraph";
 import TimeAndDateSelector, {generateTimeDuration, TimeAndDuration, TimeRangeStatus} from "../time/TimeAndDateSelector";
@@ -27,10 +27,10 @@ export default function CombinedStatisticsAccordion({systemInfos,systemNamings,c
 
   const [isOpen,setIsOpen] = useState(false)
   const refTimeRange = useRef({time:startTimeRange,autoUpdate:true})
-  const [timeRange,setTimeRange] = useState<TimeRangeStatus>(refTimeRange.current)
+  const [timeRange,setTimeRange] = useState<TimeRangeStatus>({time:startTimeRange,autoUpdate:true})
   const [graphTimeRange,setGraphTimeRange] = useState(startTimeRange)
   const refGraphData = useRef<BarGraphData | undefined>({data:[]})
-  const [graphData,setGraphData] = useState(refGraphData.current)
+  const [graphData,setGraphData] = useState<BarGraphData | undefined>({data:[]})
 
   const getLabels = (startPattern:string)=>{
     let ret = [];
@@ -65,7 +65,7 @@ export default function CombinedStatisticsAccordion({systemInfos,systemNamings,c
   }
 
   const reloadData = async (tr:TimeAndDuration) => {
-    let r: []
+    let r: GraphDataSample[]
     try {
       r = await getCombinedStatisticGraphData(systemInfos.map(s=>s.id), tr.start.valueOf(), tr.end.valueOf());
     } catch (_e) {
@@ -78,32 +78,8 @@ export default function CombinedStatisticsAccordion({systemInfos,systemNamings,c
     return true;
   }
 
-  const reloadLastTwoDays = async (tr:TimeAndDuration) => {
+  const reloadLastTwoDays = async (_tr:TimeAndDuration) => {
     //TODO implement
-    return true;
-    let res: []
-    try {
-      res = await getCombinedStatisticLastTwoDaysGraphData(systemInfos.map(s=>s.id));
-    } catch (_e) {
-      return false;
-    }
-
-    // @ts-ignore
-    let newData: any[] = []
-
-    refGraphData.current?.data.forEach(d => {
-      // @ts-ignore
-      if (d.time > tr.start.valueOf() && res.filter(e => e.time === d.time).length == 0) {
-        newData.push(d)
-      }
-    })
-    res.forEach(d => {
-      newData.push(d)
-    })
-
-    refGraphData.current = {data: newData}
-    setGraphData(refGraphData.current)
-
     return true;
   }
 

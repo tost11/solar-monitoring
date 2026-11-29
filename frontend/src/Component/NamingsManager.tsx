@@ -40,13 +40,11 @@ export default function NamingsManager({namings,setNamings,doubleId}: NamingsMan
       id = id + "-" + editItem.id2
     }
 
-    let ret = {}
+    let ret: {[key: string]: string} = {}
     Object.entries(namings).forEach(([k,v],i)=>{
       if(editItem.index == i){
-        //@ts-ignore
         ret[id]=editItem.name
       }else{
-        //@ts-ignore
         ret[k]=v
       }
     })
@@ -69,10 +67,9 @@ export default function NamingsManager({namings,setNamings,doubleId}: NamingsMan
   }
 
   const deleteItem = (id:string)=>{
-    let ret = {}
+    let ret: {[key: string]: string} = {}
     Object.entries(namings).forEach(([k,v])=>{
       if(id !== k){
-        //@ts-ignore
         ret[k]=v
       }
     })

@@ -4,5 +4,8 @@
     "*.{ts,tsx}": ["@parcel/transformer-typescript-tsc"],
     "*.{jpg,png,svg,woff,woff2,ico}": ["@parcel/transformer-raw"]
   },
+  "optimizers": {
+    "*.{js,mjs,cjs}": ["@parcel/optimizer-terser"]
+  },
   "reporters":  ["...", "parcel-reporter-static-files-copy"]
 }

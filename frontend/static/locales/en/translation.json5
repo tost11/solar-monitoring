@@ -113,7 +113,7 @@
       types: {
         selfmade: "Off-grid system",
         simple: "Simple system",
-        "very-simple": "Very simple system (Watt only)",
+        very_simple: "Very simple system (Watt only)",
         grid: "Grid system",
         grid_battery: "Grid system with battery"
       },
