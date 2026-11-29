@@ -14,7 +14,7 @@ export default function PasswordResetPage() {
   const navigate = useNavigate();
   const token = searchParams.get('token');
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState<boolean>(() => !!token);
   const [valid, setValid] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -24,8 +24,6 @@ export default function PasswordResetPage() {
 
   useEffect(() => {
     if (!token) {
-      setValid(false);
-      setLoading(false);
       return;
     }
 

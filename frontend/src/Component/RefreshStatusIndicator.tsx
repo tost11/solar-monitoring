@@ -25,7 +25,7 @@ export default function RefreshStatusIndicator({
   titleColor,
 }: RefreshStatusIndicatorProps) {
   const { t } = useTranslation();
-  const [lastRefreshed, setLastRefreshed] = useState<moment.Moment | null>(null);
+  const [lastRefreshed, setLastRefreshed] = useState<moment.Moment | null>(() => skipInitialFetch ? moment() : null);
   const [currentRefreshInterval, setCurrentRefreshInterval] = useState<number>(normalInterval);
   const [, forceUpdate] = useState(0);
 
@@ -58,7 +58,6 @@ export default function RefreshStatusIndicator({
         scheduleNextRefresh(normalInterval);
       });
     } else {
-      setLastRefreshed(moment());
       scheduleNextRefresh(normalInterval);
     }
 
@@ -67,6 +66,9 @@ export default function RefreshStatusIndicator({
         clearTimeout(refreshTimer.current);
       }
     };
+    // the refresh loop starts once per skipInitialFetch; fetchCallback/scheduleNextRefresh
+    // are intentionally captured from the mount render (parents remount via key to restart)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skipInitialFetch]);
 
   useEffect(() => {

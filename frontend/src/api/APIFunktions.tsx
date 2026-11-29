@@ -1,6 +1,6 @@
 import {toast} from "react-toastify";
 
-export async function doRequest<T>(path: string, method: string,body?: any):Promise<T> {
+export async function doRequest<T>(path: string, method: string,body?: unknown):Promise<T> {
     let header;
     let init;
     header = {
@@ -32,7 +32,7 @@ export async function doRequest<T>(path: string, method: string,body?: any):Prom
 }
 
 
-export async function doRequestNoBody(path: string, method: string,body?: any) {
+export async function doRequestNoBody(path: string, method: string,body?: unknown) {
   let header;
   let init;
   header = {

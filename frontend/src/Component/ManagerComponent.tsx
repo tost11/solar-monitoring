@@ -26,7 +26,7 @@ export default function ManagerComponent({manager,systemId,setListOfManagers}:Ma
     if(role!=manager.role) {
       setManageUser({id:manager.id, systemId:systemId, role:role}).then(r=>setListOfManagers(r))
     }
-  },[role])
+  },[role, manager.id, manager.role, systemId, setListOfManagers])
 
   const deleteManager = () => {
     deleteMangerRelation(manager.id,systemId).then((r)=>setListOfManagers(r.managers))

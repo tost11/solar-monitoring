@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, type ChangeEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 interface UsePaginationStateOptions {
@@ -27,7 +27,7 @@ interface PaginationActions {
   setTotalElements: (total: number) => void;
   setTotalPages: (total: number) => void;
   handlePageChange: (event: unknown, newPage: number) => void;
-  handleSizeChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  handleSizeChange: (event: ChangeEvent<HTMLInputElement>) => void;
   handleSortChange: (sortBy: string, sortOrder: string) => void;
   updateUrl: (page: number, size: number, sortBy: string, sortOrder: string) => void;
 }
@@ -90,7 +90,7 @@ export function usePaginationState(
   );
 
   const handleSizeChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
+    (event: ChangeEvent<HTMLInputElement>) => {
       const newSize = parseInt(event.target.value, 10);
       setSize(newSize);
       setPage(0);

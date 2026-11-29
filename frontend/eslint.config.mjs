@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import globals from 'globals';
 import typescript from '@typescript-eslint/eslint-plugin';
 import typescriptParser from '@typescript-eslint/parser';
 import react from 'eslint-plugin-react';
@@ -37,9 +38,8 @@ export default [
         project: './tsconfig.json'
       },
       globals: {
-        browser: true,
-        es2021: true,
-        node: true,
+        ...globals.browser,
+        ...globals.node,
         console: 'readonly'
       }
     },
@@ -55,6 +55,10 @@ export default [
       }
     },
     rules: {
+      // The legacy `typescript.configs.recommended` object spreads its own rules only;
+      // the eslint-recommended overrides (no-undef, no-redeclare, ...) live in a
+      // separate config that is not part of that spread. Apply the ones that apply
+      // to TypeScript explicitly below.
       ...typescript.configs.recommended.rules,
       ...react.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
@@ -75,6 +79,15 @@ export default [
       'react-hooks/exhaustive-deps': 'warn',
       'jsx-a11y/anchor-is-valid': 'warn',
       'no-console': 'off'
+    }
+  },
+  {
+    // TypeScript: undefined identifiers and duplicate declarations are handled
+    // by the type checker, not by these core rules.
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      'no-undef': 'off',
+      'no-redeclare': 'off'
     }
   }
 ];

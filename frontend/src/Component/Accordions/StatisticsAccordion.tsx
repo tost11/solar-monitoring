@@ -8,7 +8,7 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import Typography from "@mui/material/Typography";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {SolarSystemDTO} from "../../api/SolarSystemAPI";
-import {getStatisticGraphData, getStatisticLastTwoDaysGraphData} from "../../api/GraphAPI";
+import {getStatisticGraphData, getStatisticLastTwoDaysGraphData, GraphDataSample} from "../../api/GraphAPI";
 import DayBarGraph, {BarGraphData} from "../DayBarGraph";
 import TimeAndDateSelector, {generateTimeDuration, TimeAndDuration, TimeRangeStatus} from "../time/TimeAndDateSelector";
 import ContinuousUpdateWrapper from "../ContinuousUpdateWrapper";
@@ -28,10 +28,10 @@ export default function StatisticsAccordion({systemInfo}: AccordionProps) {
 
   const [isOpen,setIsOpen] = useState(false)
   const refTimeRange = useRef({time:startTimeRange,autoUpdate:true})
-  const [timeRange,setTimeRange] = useState<TimeRangeStatus>(refTimeRange.current)
+  const [timeRange,setTimeRange] = useState<TimeRangeStatus>({time:startTimeRange,autoUpdate:true})
   const [graphTimeRange,setGraphTimeRange] = useState(startTimeRange)
   const refGraphData = useRef<BarGraphData | undefined>({data:[]})
-  const [graphData,setGraphData] = useState(refGraphData.current)
+  const [graphData,setGraphData] = useState<BarGraphData | undefined>({data:[]})
   const [consumptionEnabled,setConsumptionEnabled] = useState(true)
   const [productionEnabled,setProductionEnabled] = useState(true)
   const [gridFeedInEnabled, setGridFeedInEnabled] = useState(true)
@@ -68,32 +68,15 @@ export default function StatisticsAccordion({systemInfo}: AccordionProps) {
   }
 
   const reloadData = async (tr:TimeAndDuration) => {
-    let r: []
+    let r: GraphDataSample[]
     try {
       r = await getStatisticGraphData(systemInfo.id, tr.start.valueOf(), tr.end.valueOf());
     } catch (e) {
-      console.log(e)
+      console.error(e)
       return false
     }
 
-    /*let all = getAllTicks();
-
-    r.forEach(r=>{
-      all.delete(r.time);
-    })
-
-    all.forEach(t=>{
-      r.push({"time":t})
-    })
-
-    //TODO find better way to to this
-    r.sort((v1,v2)=>v1.time<v2.time?1:0);
-
-    //console.log(r)*/
-
     refGraphData.current = {data: r}
-
-    //console.log('start ' + now.startOf('day').toString())
 
     setGraphData(refGraphData.current)
 
@@ -101,18 +84,16 @@ export default function StatisticsAccordion({systemInfo}: AccordionProps) {
   }
 
   const reloadLastTwoDays = async (tr:TimeAndDuration) => {
-    let res: []
+    let res: GraphDataSample[]
     try {
       res = await getStatisticLastTwoDaysGraphData(systemInfo.id);
     } catch (_e) {
       return false;
     }
 
-    // @ts-ignore
-    let newData: any[] = []
+    let newData: GraphDataSample[] = []
 
     refGraphData.current?.data.forEach(d => {
-      // @ts-ignore
       if (d.time > tr.start.valueOf() && res.filter(e => e.time === d.time).length == 0) {
         newData.push(d)
       }

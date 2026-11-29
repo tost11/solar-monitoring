@@ -7,7 +7,7 @@ import React from "react";
 import LineGraph from "../LineGraph";
 import {TimeAndDuration} from "../time/TimeAndDateSelector";
 import {getGraphColourByIndex} from "../utils/GraphUtils";
-import {GraphDataObject} from "../../api/GraphAPI";
+import {GraphDataObject, GraphDataSample} from "../../api/GraphAPI";
 import {useTranslation} from "react-i18next";
 
 interface GridOutputAccordionProps {
@@ -89,12 +89,13 @@ export default function OutputAccordion({graphFilter,defaultDuration,namings,tim
 
   // Define calculation function for total consumption watt
   const calculatedFieldsWatt = {
-    "TotalConsumptionWatt": (point: any) => {
-      if (point["GridWatt"] == null) {
+    "TotalConsumptionWatt": (point: GraphDataSample) => {
+      const gridWatt = point["GridWatt"];
+      if (gridWatt == null) {
         return null;
       }
       const outputValue = point["OutputWatt"] ?? 0;
-      return Math.max(0, outputValue + point["GridWatt"]);
+      return Math.max(0, outputValue + gridWatt);
     }
   };
 

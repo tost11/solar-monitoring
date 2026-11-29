@@ -9,12 +9,12 @@ import React from "react";
 import {UserDTO} from "../api/UserAPIFunctions";
 import {useTranslation} from "react-i18next";
 
-interface TableBody{
+interface UserTableProps{
   userList:UserDTO[]
   setSelectUser:(user:UserDTO|undefined)=>void
   selectUser?:UserDTO
 }
-export default function UserTable({userList,setSelectUser}:TableBody){
+export default function UserTable({userList,setSelectUser}:UserTableProps){
 
   const { t } = useTranslation();
 

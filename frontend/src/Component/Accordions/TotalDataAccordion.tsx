@@ -32,19 +32,19 @@ export default function TotalDataAccordion({graphData, solarSystem}: TotalDataAc
   if (totalProduced == undefined || totalProduced <= 0) {
     totalProduced = totalData.calcProducedKWH;
   }
-  let totalProducedPrice = totalData.producedKWHPrice;
+  /*let totalProducedPrice = totalData.producedKWHPrice;
   if (totalProducedPrice == undefined || totalProducedPrice <= 0) {
     totalProducedPrice = totalData.calcProducedKWHPrice;
-  }
+  }*/
 
   let totalConsumed = totalData.consumedKWH;
   if (totalConsumed == undefined || totalConsumed <= 0) {
     totalConsumed = totalData.calcConsumedKWH;
   }
-  let totalConsumedPrice = totalData.consumedKWHPrice;
+  /*let totalConsumedPrice = totalData.consumedKWHPrice;
   if (totalConsumedPrice == undefined || totalConsumedPrice <= 0) {
     totalConsumedPrice = totalData.calcConsumedKWHPrice;
-  }
+  }*/
 
   let totalGridFeedIn = totalData.gridFeedInKWH;
   if (totalGridFeedIn == undefined || totalGridFeedIn <= 0) {
@@ -100,20 +100,20 @@ export default function TotalDataAccordion({graphData, solarSystem}: TotalDataAc
     totalGridFeedInPriceDay = totalData.calcGridFeedInKWHPriceDay;
   }
 
-  let totalOverallConsumed = totalData.calcOverallConsumedKWH;
+  //let totalOverallConsumed = totalData.calcOverallConsumedKWH;
   let totalOverallConsumedDay = totalData.calcOverallConsumedKWHDay;
-  let totalOverallConsumedPrice = totalData.calcOverallConsumedKWHPrice;
+  //let totalOverallConsumedPrice = totalData.calcOverallConsumedKWHPrice;
   let totalOverallConsumedPriceDay = totalData.calcOverallConsumedKWHPriceDay;
 
   if (totalProducedDay == undefined) totalProducedDay = 0;
   if (totalProduced == undefined) totalProduced = 0;
 
-  let totalPrice = totalConsumedPrice;
+  /*let totalPrice = totalConsumedPrice;
   let totalPriceDay = totalConsumedPriceDay;
   if (solarSystem.viewData.productionForTotalPricing) {
     totalPrice = totalProducedPrice;
     totalPriceDay = totalProducedPriceDay;
-  }
+  }*/
 
   if (solarSystem.viewData.hideTotalConsumption) {
     totalConsumed = undefined;

@@ -219,8 +219,9 @@ export default function TagAggregationView() {
   const navigate = useNavigate();
 
   const [data, setData] = useState<TagAggregationDTO | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [listLoading, setListLoading] = useState(false);
+  const [dataReq, setDataReq] = useState<string | null>(null);
+  const [fetchFailed, setFetchFailed] = useState(false);
+  const loading = data === null && !fetchFailed;
 
   const [paginationState, paginationActions] = usePaginationState({
     defaultPage: 0,
@@ -255,56 +256,33 @@ export default function TagAggregationView() {
     { value: "online", label: t("components.sort_controls.options.online") },
   ];
 
-  const refreshIndicatorKey = `${tagId}-${paginationState.page}-${paginationState.size}-${paginationState.sortBy}-${paginationState.sortOrder}`;
+  const {page, size, sortBy, sortOrder} = paginationState
+  const {setTotalElements, setTotalPages} = paginationActions
 
-  const fetchTagData = useCallback(async (): Promise<boolean> => {
-    if (!tagId) return false;
+  const requestKey = `${tagId}-${page}-${size}-${sortBy}-${sortOrder}`
+  const listLoading = data !== null && dataReq !== requestKey && !fetchFailed
 
-    try {
-      const { page, size, sortBy, sortOrder } = paginationState;
-      const result = await apiGetTagAggregation(tagId, page, size, sortBy, sortOrder);
-      setData(result);
-      paginationActions.setTotalElements(result.systems.totalElements);
-      paginationActions.setTotalPages(result.systems.totalPages);
-      return true;
-    } catch {
-      return false;
-    }
-  }, [tagId, paginationState, paginationActions]);
+  const fetchTagData = useCallback((): Promise<boolean> => {
+    if (!tagId) return Promise.resolve(false);
+    return apiGetTagAggregation(tagId, page, size, sortBy, sortOrder)
+      .then((result) => {
+        setFetchFailed(false);
+        setData(result);
+        setDataReq(requestKey);
+        setTotalElements(result.systems.totalElements);
+        setTotalPages(result.systems.totalPages);
+        return true;
+      })
+      .catch(() => {
+        setFetchFailed(true);
+        return false;
+      });
+  }, [tagId, page, size, sortBy, sortOrder, requestKey, setTotalElements, setTotalPages]);
 
   useEffect(() => {
-    if (tagId) {
-      if (data === null) {
-        setLoading(true);
-      } else {
-        setListLoading(true);
-      }
-
-      apiGetTagAggregation(
-        tagId,
-        paginationState.page,
-        paginationState.size,
-        paginationState.sortBy,
-        paginationState.sortOrder
-      )
-        .then((result) => {
-          setData(result);
-          paginationActions.setTotalElements(result.systems.totalElements);
-          paginationActions.setTotalPages(result.systems.totalPages);
-        })
-        .catch(() => {})
-        .finally(() => {
-          setLoading(false);
-          setListLoading(false);
-        });
-    }
-  }, [
-    tagId,
-    paginationState.page,
-    paginationState.size,
-    paginationState.sortBy,
-    paginationState.sortOrder,
-  ]);
+    if (!tagId) return;
+    void fetchTagData();
+  }, [tagId, fetchTagData]);
 
   const hasValueForSort = (system: SystemContributionDTO, sortBy: string): boolean => {
     switch (sortBy.toLowerCase()) {
@@ -360,11 +338,11 @@ export default function TagAggregationView() {
   return (
     <div className="defaultFlowColumn" style={{ padding: "1rem" }}>
       <RefreshStatusIndicator
-        key={refreshIndicatorKey}
+        key={requestKey}
         fetchCallback={fetchTagData}
         normalInterval={300000}
         errorInterval={60000}
-        skipInitialFetch={true}
+        skipInitialFetch
         title={data.tag.name}
         titleColor={data.tag.color}
       />

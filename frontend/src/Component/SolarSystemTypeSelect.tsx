@@ -22,8 +22,9 @@ export default function SolarSystemTypeSelect({preferredWidth,selected,setSelect
   return <div style={{margin:"auto",display:"flex"}}>
     <Select
       style={{minWidth:"100px",maxWidth:preferredWidth}}
-      value={selected}
-      onChange={(ev)=>setSelected(ev.target.value as SolarSystemType)}
+      value={selected ?? ""}
+      displayEmpty
+      onChange={(ev)=>setSelected((ev.target.value as string) === "" ? undefined : ev.target.value as SolarSystemType)}
     >
       <MenuItem value={"SELFMADE"} sx={{ whiteSpace: 'pre-wrap' }}>
         {t("components.solarsystem.types.selfmade")}

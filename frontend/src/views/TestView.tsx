@@ -7,22 +7,12 @@ import LineGraph from "../Component/LineGraph";
 
 export default function TestView() {
 
-  console.log(moment())
-
   let toUse = {
     time: generateTimeDuration("1w",moment()),
     autoUpdate: false
   }
 
-  let toUse2 = {
-    time: generateTimeDuration("4h",moment()),
-    autoUpdate: false
-  }
-
   var [timeRange,setTimeRange] = useState(toUse)
-
-  console.log("to use: ",toUse)
-  console.log("to use2: ",toUse2)
 
   var timeZone = "America/Los_Angeles";
 
@@ -31,13 +21,12 @@ export default function TestView() {
 
 
     <TimeAndDateSelector minDate={moment()} onlyDate={false} onChange={(time,_nowButton)=>{
-      console.log("changed:",time)
       setTimeRange(time)
     }}
      timeRange={timeRange} timezone={timeZone} timeRanges={["4h","1w","2w","1M","2M","6M","1y"]}/>
 
     <DayBarGraph
-      graphData={{data:[{time:1684454400000,test:"100"}]}}
+      graphData={{data:[{time:1684454400000,test:100}]}}
       timeRange={timeRange.time}
       timezone={timeZone}
       labels={["test"]}

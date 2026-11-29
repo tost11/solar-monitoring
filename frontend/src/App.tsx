@@ -38,7 +38,6 @@ export default function App() {
 
   let initLogin:Login|undefined = undefined;
   let cookie = getCookie("jwt")
-  //console.log("coockie is: ",cookie)
   if (cookie) {
     try {
       let decoded = jwt_decode<Decoded>(cookie)
@@ -46,14 +45,13 @@ export default function App() {
         initLogin = {id: decoded.jti, name: decoded.sub, jwt: cookie,admin: decoded.admin};
       }
     } catch (_ex) {
-      console.log("Could not parse last login cookie")
+      console.error("Could not parse last login cookie")
     }
   }
 
   const [login, setLogin] = useState<Login|undefined>(initLogin);
 
   const internSetLogin = (l?:Login) => {
-    //console.log("set login ",l)
     if (l && l?.jwt) {
       setCookie("jwt", l.jwt, 30);
     } else {

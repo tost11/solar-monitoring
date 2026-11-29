@@ -28,18 +28,13 @@ export default function RegistrationView({_setLogin, onClose, open}: RegisterPro
   const { t } = useTranslation()
 
   const [name, setName] = useState<string>();
-  const [error, setError] = useState<string>();
   const [password, setPassword] = useState<string>();
   const [confirmPassword, setConfirmPassword] = useState<string>();
   const [showPassword, setShowPassword] = useState(false);
   const [captchaImage,setCaptchaImage] = useState<string>();
   const [captchaText,setCaptchaText] = useState("");
   const [mail ,setMail] = useState<string>();
-  const [acceptedPrivacyPolicies ,setAcceptedPrivacyPolicies] = useState<false>();
-
-  useEffect(()=>{
-    setError(areRegisterConditionsFullFiled())
-  },[name,password,confirmPassword,mail,captchaText])
+  const [acceptedPrivacyPolicies ,setAcceptedPrivacyPolicies] = useState<boolean>(false);
 
   const reloadCaptcha = ()=>{
     getRegistrationInfo().then(e => {
@@ -50,10 +45,11 @@ export default function RegistrationView({_setLogin, onClose, open}: RegisterPro
 
   useEffect(()=>{
     if(open) {
-      reloadCaptcha();
+      getRegistrationInfo().then(e => {
+        setCaptchaImage(e.captcha);
+      });
     }
   },[open])
-
 
   const closeModal = () => {
     onClose()
@@ -62,6 +58,7 @@ export default function RegistrationView({_setLogin, onClose, open}: RegisterPro
     setPassword(null)
     setShowPassword(false)
     setMail(null)
+    setCaptchaText("")
     setAcceptedPrivacyPolicies(false)
   }
   const handleClickShowPassword= ()=>{
@@ -95,6 +92,8 @@ export default function RegistrationView({_setLogin, onClose, open}: RegisterPro
     }
     return null;
   }
+
+  const error = areRegisterConditionsFullFiled();
 
   return <Modal
       open={open}
@@ -138,8 +137,8 @@ export default function RegistrationView({_setLogin, onClose, open}: RegisterPro
         <div>Capchar is Loading...</div>:
         <div style={{display:"flex"}}>
           <img src={"data:image/png;base64,"+captchaImage} alt="captchar" />
-          <IconButton>
-            <ReplayIcon style={{padding: "2px", cursor: "pointer"}} onClick={e=>reloadCaptcha()} />
+          <IconButton onClick={reloadCaptcha}>
+            <ReplayIcon style={{padding: "2px"}} />
           </IconButton>
           <Input className="default-margin" type="text" value={captchaText}
                  onChange={event => setCaptchaText(event.target.value)}
