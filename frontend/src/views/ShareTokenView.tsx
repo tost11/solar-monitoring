@@ -1,7 +1,6 @@
 import React, {useEffect, useRef, useState} from "react";
 import {useNavigate, useParams} from "react-router-dom";
-import {resolveShareLink, validateViewToken} from "../api/SolarSystemAPI";
-import {findViewTokenBySecret, setViewToken} from "../api/viewTokens";
+import {activateShareAccess} from "../api/shareAccess";
 import {useTranslation} from "react-i18next";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
@@ -25,33 +24,11 @@ export default function ShareTokenView() {
     attempted.current = true;
 
     const activate = async () => {
-      // If this device already activated this exact link and still holds its token,
-      // just validate it instead of re-resolving (so the link's usage count is not reduced).
-      const existing = findViewTokenBySecret(systemId, secret);
-      if (existing) {
-        try {
-          const v = await validateViewToken(systemId, existing.password);
-          if (v.valid) {
-            setResolvedSystemId(systemId);
-            setStatus("success");
-            return;
-          }
-        } catch (_ex) {
-          // fall through to resolve below
-        }
-      }
-
-      try {
-        const res = await resolveShareLink(systemId, secret);
-        if (res.valid && res.password) {
-          const id = res.systemId || systemId;
-          setViewToken(id, res.password, res.expiresAt, secret);
-          setResolvedSystemId(id);
-          setStatus("success");
-        } else {
-          setStatus("error");
-        }
-      } catch (_ex) {
+      const res = await activateShareAccess(systemId, secret);
+      if (res.ok && res.systemId) {
+        setResolvedSystemId(res.systemId);
+        setStatus("success");
+      } else {
         setStatus("error");
       }
     };

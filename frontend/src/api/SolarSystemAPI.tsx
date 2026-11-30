@@ -309,8 +309,8 @@ export function getSystem(id:string):Promise<SolarSystemDTO>{
   return doRequest<SolarSystemDTO>(window.location.origin+"/api/system/"+id,"GET")
 }
 
-export function getSystemInfo(id:string):Promise<SolarSystemDTO>{
-  return doRequest<SolarSystemDTO>(window.location.origin+"/api/system/public/"+id,"GET")
+export function getSystemInfo(id:string, silent?:boolean):Promise<SolarSystemDTO>{
+  return doRequest<SolarSystemDTO>(window.location.origin+"/api/system/public/"+id,"GET",undefined,silent)
 }
 
 export function searchSystems(search:SolarSystemSearchParams):Promise<PagedResponse<SolarSystemListDTO>>{

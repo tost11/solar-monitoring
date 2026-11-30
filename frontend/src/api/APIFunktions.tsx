@@ -12,7 +12,7 @@ function buildHeader(path: string) {
   return header;
 }
 
-export async function doRequest<T>(path: string, method: string,body?: unknown):Promise<T> {
+export async function doRequest<T>(path: string, method: string,body?: unknown, silent?: boolean):Promise<T> {
     let header;
     let init;
     header = buildHeader(path)
@@ -30,11 +30,13 @@ export async function doRequest<T>(path: string, method: string,body?: unknown):
     }
     let resp = await fetch(path,init);
     if (!resp.ok) {
-      try{
-        let data = await resp.json();
-        toast.error(data.error)
-      }catch (_ex){
-        toast.error('Error on fetching data')
+      if (!silent) {
+        try{
+          let data = await resp.json();
+          toast.error(data.error)
+        }catch (_ex){
+          toast.error('Error on fetching data')
+        }
       }
       throw resp;
     }
@@ -42,7 +44,7 @@ export async function doRequest<T>(path: string, method: string,body?: unknown):
 }
 
 
-export async function doRequestNoBody(path: string, method: string,body?: unknown) {
+export async function doRequestNoBody(path: string, method: string,body?: unknown, silent?: boolean) {
   let header;
   let init;
   header = buildHeader(path)
@@ -60,13 +62,14 @@ export async function doRequestNoBody(path: string, method: string,body?: unknow
   }
   let resp = await fetch(path,init);
   if (!resp.ok) {
-    try{
-      let data = await resp.json();
-      toast.error(data.error)
-    }catch (_ex){
-      toast.error('Error on fetching data')
+    if (!silent) {
+      try{
+        let data = await resp.json();
+        toast.error(data.error)
+      }catch (_ex){
+        toast.error('Error on fetching data')
+      }
     }
     throw resp;
   }
 }
-

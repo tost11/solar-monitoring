@@ -74,6 +74,9 @@ public class AppBaseTest extends BaseRestTest {
     @Autowired
     protected ShareLinkRepository shareLinkRepository;
 
+    @Autowired
+    protected de.tostsoft.solarmonitoring.app.service.TagService tagService;
+
     //protected ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
 
     @Autowired
@@ -111,6 +114,8 @@ public class AppBaseTest extends BaseRestTest {
         loginAttemptRepository.deleteAll();
         accountLockoutRepository.deleteAll();
         shareLinkRepository.deleteAll();
+
+        tagService.clearPublicSystemsByTagCache();
 
         mailhogTestService.deleteAllMessages();
 

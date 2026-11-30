@@ -121,6 +121,11 @@ public class TagService {
         return cachedPublicSystemsByTag;
     }
 
+    public synchronized void clearPublicSystemsByTagCache(){
+        cachedPublicSystemsByTag = null;
+        cachedPublicSystemsByTagUpdated = null;
+    }
+
     public List<Pair<Tag,List<SolarSystem>>> getStartPageSystemsByTag(User user){
 
         if(user == null){

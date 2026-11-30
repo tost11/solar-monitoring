@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {Fragment, useEffect, useState} from "react";
 import {
   getStartPageData, SolarSystemListDTO,
   TagSolarSystemDTO
@@ -63,7 +63,7 @@ const crateNavigationParams = (systems:SolarSystemListDTO[])=>{
   return ret;
 }
 
-function RenderTagSystemsAccordion({key,tagSolarSystems: tagSolarSystemDTO}){
+function RenderTagSystemsAccordion({tagSolarSystems: tagSolarSystemDTO}:{tagSolarSystems: TagSolarSystemDTO}){
 
   const navigate = useNavigate()
 
@@ -74,7 +74,7 @@ function RenderTagSystemsAccordion({key,tagSolarSystems: tagSolarSystemDTO}){
   const totalInputWatt = getTotalProduction(tagSolarSystemDTO.systems);
   const totalProducedWH = getTotalProducedWH(tagSolarSystemDTO.systems);
 
-  return <Accordion key={key} defaultExpanded>
+  return <Accordion defaultExpanded>
     <AccordionSummary
       component="div"
       expandIcon={<ExpandMoreIcon/>}
@@ -110,14 +110,14 @@ function RenderTagSystemsAccordion({key,tagSolarSystems: tagSolarSystemDTO}){
       </div>
     </AccordionSummary>
     <AccordionDetails style={{backgroundColor:"floralwhite"}}>
-      {tagSolarSystemDTO.systems.map((k, i) => {
-        return <>
+      {tagSolarSystemDTO.systems.map((k) => {
+        return <Fragment key={k.id}>
           <Divider style={{marginTop:"2px"}}/>
-          <div style={{margin:"5px"}} key={i} className="defaultFlex">
+          <div style={{margin:"5px"}} className="defaultFlex">
             <b className={"marginCenterTopBottom"}>{k.name}</b>
             <div className={"marginCenterTopBottom"}>Type:{k.type}</div>
             {k.currentValues ? <>
-                <div className={"marginCenterTopBottom"} style={{color: k.currentValues.inputWatt > 0 ? "green" : "DarkOrange"}}>Online</div>
+                <div className={"marginCenterTopBottom"} style={{color: (k.currentValues.inputWatt ?? 0) > 0 ? "green" : "DarkOrange"}}>Online</div>
                 {k.currentValues.inputWatt !== undefined && <div
                   className={"marginCenterTopBottom"}>{formatDefaultValueWithUnit(k.currentValues.inputWatt, "W", 0)}</div>}
               </> :
@@ -131,7 +131,7 @@ function RenderTagSystemsAccordion({key,tagSolarSystems: tagSolarSystemDTO}){
             }
           </div>
           <Divider/>
-        </>}
+        </Fragment>}
       )}
     </AccordionDetails>
   </Accordion>

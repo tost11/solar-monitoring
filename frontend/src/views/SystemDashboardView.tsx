@@ -22,8 +22,13 @@ import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
 import {getGraphColourByIndex} from "../Component/utils/GraphUtils";
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import VpnKeyOutlinedIcon from '@mui/icons-material/VpnKeyOutlined';
+import Tooltip from "@mui/material/Tooltip";
 import SystemSpecsModal from "../Component/modal/SystemSpecsModal";
 import DevicesCheckBoxComponentFilters from "../Component/DevicesCheckBoxComponentFilters";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -34,6 +39,10 @@ import MoreAccordion from "../Component/Accordions/MoreAccordion";
 import TotalDataAccordion from "../Component/Accordions/TotalDataAccordion";
 import TotalValuesAccordion from "../Component/Accordions/TotalValuesAccordion";
 import {useTranslation} from "react-i18next";
+import {toast} from "react-toastify";
+import {activateShareAccess} from "../api/shareAccess";
+
+const UNLOCK_COOLDOWN_MS = 2000;
 
 export default function DetailDashboardComponent(){
 
@@ -79,8 +88,13 @@ export default function DetailDashboardComponent(){
 
   const [viewNamings, setViewNamings] = useState({})
   const [loadError, setLoadError] = useState(false)
+  const [loadTick, setLoadTick] = useState(0)
   const [unlockOpen, setUnlockOpen] = useState(false)
   const [unlockPassword, setUnlockPassword] = useState("")
+  const [unlockBusy, setUnlockBusy] = useState(false)
+  const [unlockCooldown, setUnlockCooldown] = useState(false)
+  const [showUnlockPassword, setShowUnlockPassword] = useState(false)
+  const cooldownTimer = useRef<ReturnType<typeof setTimeout>>()
 
   const saveGetColorByName = (name:string)=>{
     let res = colorsByName.get(name);
@@ -272,15 +286,30 @@ export default function DetailDashboardComponent(){
     return true;
   },[setGraphData, updateColors])
 
-  const handleUnlock = () => {
-    if (!params.id || !unlockPassword) return;
+  const handleUnlock = async () => {
+    if (!params.id || !unlockPassword || unlockBusy || unlockCooldown) return;
+    setUnlockBusy(true);
     setUnlockOpen(false);
-    navigate("/share/" + params.id + "/" + encodeURIComponent(unlockPassword));
+    try {
+      const res = await activateShareAccess(params.id, unlockPassword);
+      if (res.ok) {
+        setLoadError(false);
+        setLoadTick(x => x + 1);
+      } else {
+        toast.error(t("views.dashboard.unlock_invalid"));
+        setUnlockCooldown(true);
+        cooldownTimer.current = setTimeout(() => setUnlockCooldown(false), UNLOCK_COOLDOWN_MS);
+      }
+    } finally {
+      setUnlockBusy(false);
+    }
   };
+
+  useEffect(() => () => clearTimeout(cooldownTimer.current), []);
 
   useEffect(() => {
     if(params.id){
-      getSystemInfo(""+params.id).then((res) => {
+      getSystemInfo(""+params.id, true).then((res) => {
         if(res.viewData.batteryVoltage){
           if(res.viewData.batteryVoltage<20){
             setMinBV(res.viewData.batteryVoltage-2)
@@ -306,7 +335,7 @@ export default function DetailDashboardComponent(){
         setLoadError(true)
       })
       }
-    },[params.id, fetchFullGraphData, upateViewNamings])
+    },[params.id, loadTick, fetchFullGraphData, upateViewNamings])
 
   return <div>
     {data ? <>
@@ -321,10 +350,14 @@ export default function DetailDashboardComponent(){
           }}>{t("views.dashboard.edit_system")}</Button>
         }
         {data.publicFlagOnlyProduction &&
-          <Button style={{marginLeft:"10px"}} variant="outlined" color="warning" onClick={() => {
-            setUnlockPassword("")
-            setUnlockOpen(true)
-          }}>{t("views.dashboard.unlock_full_data")}</Button>
+          <Tooltip title={t("views.dashboard.unlock_more_access")}>
+            <IconButton style={{marginLeft:"10px"}} color="warning" onClick={() => {
+              setUnlockPassword("")
+              setUnlockOpen(true)
+            }}>
+              <VpnKeyOutlinedIcon/>
+            </IconButton>
+          </Tooltip>
         }
         </h2>
         {data.description && (
@@ -422,12 +455,27 @@ export default function DetailDashboardComponent(){
               label={t("views.dashboard.unlock_password_label")}
               value={unlockPassword}
               onChange={(e) => setUnlockPassword(e.target.value)}
-              type="password"
+              type={showUnlockPassword ? "text" : "password"}
               fullWidth
               margin="normal"
               onKeyDown={(e) => {if (e.key === "Enter") handleUnlock();}}
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowUnlockPassword(s => !s)}
+                        onMouseDown={(e) => e.preventDefault()}
+                        edge="end"
+                      >
+                        {showUnlockPassword ? <VisibilityOffOutlinedIcon/> : <VisibilityOutlinedIcon/>}
+                      </IconButton>
+                    </InputAdornment>
+                  )
+                }
+              }}
             />
-            <Button onClick={handleUnlock} disabled={!unlockPassword} variant="contained" fullWidth sx={{mt: 1}}>
+            <Button onClick={handleUnlock} disabled={!unlockPassword || unlockBusy || unlockCooldown} variant="contained" fullWidth sx={{mt: 1}}>
               {t("views.dashboard.unlock_submit")}
             </Button>
           </CardContent>
@@ -444,14 +492,29 @@ export default function DetailDashboardComponent(){
             label={t("views.dashboard.unlock_password_label")}
             value={unlockPassword}
             onChange={(e) => setUnlockPassword(e.target.value)}
-            type="password"
+            type={showUnlockPassword ? "text" : "password"}
             fullWidth
             onKeyDown={(e) => {if (e.key === "Enter") handleUnlock();}}
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowUnlockPassword(s => !s)}
+                      onMouseDown={(e) => e.preventDefault()}
+                      edge="end"
+                    >
+                      {showUnlockPassword ? <VisibilityOffOutlinedIcon/> : <VisibilityOutlinedIcon/>}
+                    </IconButton>
+                  </InputAdornment>
+                )
+              }
+            }}
           />
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setUnlockOpen(false)}>{t("common.cancel")}</Button>
-          <Button onClick={handleUnlock} disabled={!unlockPassword} variant="contained">{t("views.dashboard.unlock_submit")}</Button>
+          <Button onClick={handleUnlock} disabled={!unlockPassword || unlockBusy || unlockCooldown} variant="contained">{t("views.dashboard.unlock_submit")}</Button>
         </DialogActions>
       </Dialog>
   </div>
