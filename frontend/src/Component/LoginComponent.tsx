@@ -45,6 +45,14 @@ export default function LoginComponent({setLogin,onClose,open}: LoginProps) {
     return name && password && name.length!==0 && password.length!==0
   }
 
+  const handleLoginSubmit = () => {
+    if (!areLoginConditionsFullfiled()) return
+    postLogin(name, password).then((response) => {
+      setLogin(response)
+      closeModal()
+    })
+  }
+
   const loadCaptcha = () => {
     getRegistrationInfo().then(response => {
       setCaptchaImage(response.captcha)
@@ -95,17 +103,12 @@ export default function LoginComponent({setLogin,onClose,open}: LoginProps) {
           <Input className="Input" type="text" name="Loginname" value={name}
                onChange={(event)=> {
                  setName(event.target.value)
-               }} placeholder={t("components.session.name-or-mail")}/>
+               }} onKeyDown={(e) => {if (e.key === "Enter") handleLoginSubmit();}} placeholder={t("components.session.name-or-mail")}/>
           <Input className="Input" type="password" name="Loginpassword" value={password}
                onChange={(event) => {
                  setPassword(event.target.value)
-               }} placeholder={t("common.password")}/>
-          <Button variant="outlined" onClick={() => {
-            postLogin(name, password).then((response) => {
-              setLogin(response)
-              closeModal()
-            })
-          }} disabled={!areLoginConditionsFullfiled()}>{t("components.session.login")}</Button>
+               }} onKeyDown={(e) => {if (e.key === "Enter") handleLoginSubmit();}} placeholder={t("common.password")}/>
+          <Button variant="outlined" onClick={handleLoginSubmit} disabled={!areLoginConditionsFullfiled()}>{t("components.session.login")}</Button>
 
           <Button variant="text" onClick={handlePasswordResetClick} style={{marginTop: '10px'}}>
             {t("components.session.forgot-password")}

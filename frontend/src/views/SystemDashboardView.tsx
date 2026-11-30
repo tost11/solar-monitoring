@@ -1,10 +1,10 @@
-import React, {useEffect, useRef, useState} from "react";
+import React, {useCallback, useEffect, useRef, useState} from "react";
 import {BooleanStatus, getSystemInfo, SolarSystemDTO, SolarSystemType} from "../api/SolarSystemAPI";
 import {useLocation, useNavigate, useParams, useSearchParams} from "react-router-dom";
 import BatteryAccordion from "../Component/Accordions/BatteryAccordion";
 import GridAccordion from "../Component/Accordions/GridAccordion";
 import StatisticsAccordion from "../Component/Accordions/StatisticsAccordion"
-import {fetchLastFiveMinutes, getAllGraphData, GraphDataDTO, DeviceGraphDataObject} from "../api/GraphAPI";
+import {fetchLastFiveMinutes, getAllGraphData, GraphDataDTO, DeviceGraphDataObject, GraphDataSample} from "../api/GraphAPI";
 import TimeAndDateSelector, {generateTimeDuration, TimeAndDuration} from "../Component/time/TimeAndDateSelector";
 import InputAccordion from "../Component/Accordions/InputAccordion";
 import OutputAccordion from "../Component/Accordions/OutputAccordion";
@@ -12,11 +12,23 @@ import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardContent from "@mui/material/CardContent";
 import CircularProgress from "@mui/material/CircularProgress";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
 import {getGraphColourByIndex} from "../Component/utils/GraphUtils";
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import VpnKeyOutlinedIcon from '@mui/icons-material/VpnKeyOutlined';
+import Tooltip from "@mui/material/Tooltip";
 import SystemSpecsModal from "../Component/modal/SystemSpecsModal";
 import DevicesCheckBoxComponentFilters from "../Component/DevicesCheckBoxComponentFilters";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
@@ -27,6 +39,10 @@ import MoreAccordion from "../Component/Accordions/MoreAccordion";
 import TotalDataAccordion from "../Component/Accordions/TotalDataAccordion";
 import TotalValuesAccordion from "../Component/Accordions/TotalValuesAccordion";
 import {useTranslation} from "react-i18next";
+import {toast} from "react-toastify";
+import {activateShareAccess} from "../api/shareAccess";
+
+const UNLOCK_COOLDOWN_MS = 2000;
 
 export default function DetailDashboardComponent(){
 
@@ -52,8 +68,9 @@ export default function DetailDashboardComponent(){
   const [graphData, setGraphData] = useState<DeviceGraphDataObject>()
   const refGraphData = useRef<DeviceGraphDataObject>()
   const [data, setData] = useState<SolarSystemDTO>()
-  const refTimeRange = useRef({autoUpdate:true,time:generateTimeDuration(initDuration,initDate?initDate:moment())})
-  const [timeRange,setTimeRange] = useState(refTimeRange.current)
+  const initialTimeRange = generateTimeDuration(initDuration,initDate?initDate:moment())
+  const refTimeRange = useRef({autoUpdate:true,time:initialTimeRange})
+  const [timeRange,setTimeRange] = useState({autoUpdate:true,time:initialTimeRange})
   const [_minBV,setMinBV] = useState<number>()
   const [_maxBV,setMaxBV] = useState<number>()
   const [checkedDeviceIds,setCheckedDeviceIds] = useState(new Set<string>())
@@ -70,6 +87,14 @@ export default function DetailDashboardComponent(){
   const [statusLoading, setStatusLoading] = useState(false)
 
   const [viewNamings, setViewNamings] = useState({})
+  const [loadError, setLoadError] = useState(false)
+  const [loadTick, setLoadTick] = useState(0)
+  const [unlockOpen, setUnlockOpen] = useState(false)
+  const [unlockPassword, setUnlockPassword] = useState("")
+  const [unlockBusy, setUnlockBusy] = useState(false)
+  const [unlockCooldown, setUnlockCooldown] = useState(false)
+  const [showUnlockPassword, setShowUnlockPassword] = useState(false)
+  const cooldownTimer = useRef<ReturnType<typeof setTimeout>>()
 
   const saveGetColorByName = (name:string)=>{
     let res = colorsByName.get(name);
@@ -79,7 +104,7 @@ export default function DetailDashboardComponent(){
     return res;
   }
 
-  const upateViewNamings = (dto: SolarSystemDTO)=>{
+  const upateViewNamings = useCallback((dto: SolarSystemDTO)=>{
     let res : {[key: string]: string} = {}
 
     for (const [key, value] of Object.entries(dto.namings.devices)) {
@@ -137,15 +162,16 @@ export default function DetailDashboardComponent(){
       res["Ampere-g-"+key] = "Ampere "+value;
     }
 
-    console.log(res)
-
     setViewNamings(res)
-  }
+  },[])
 
   const navigate = useNavigate()
   const location = useLocation()
 
-  const internUpdateTimeRange = async (newTimeRange: TimeAndDuration, autoUpdate: boolean, forceReload?: boolean) => {//TODO replace any
+  const internUpdateTimeRange = async (newTimeRange: TimeAndDuration, autoUpdate: boolean, forceReload?: boolean) => {
+    if (!data) {
+      return false;
+    }
     navigate({
       pathname: location.pathname,
       search: "?duration=" + newTimeRange.durationString + (!autoUpdate ? "&date=" + newTimeRange.end.valueOf() : ""),
@@ -154,15 +180,13 @@ export default function DetailDashboardComponent(){
     refTimeRange.current = {autoUpdate: autoUpdate, time: newTimeRange}
     setTimeRange(refTimeRange.current)
     if (fullFetch) {
-      // @ts-ignore
       return await fetchFullGraphData(data.id,newTimeRange)
     } else {
-      // @ts-ignore
       return await continuousUpdateDataCallback(data.id,newTimeRange)
     }
   }
 
-  const updateColors = (data:DeviceGraphDataObject)=>{
+  const updateColors = useCallback((data:DeviceGraphDataObject)=>{
     //let colors = {main:[],devices:[],inputs:[],outputs:[],batteries:[]}
     let colors = new Map<string,string>()
 
@@ -198,7 +222,7 @@ export default function DetailDashboardComponent(){
       }
     }
     setColorsByName(colors)
-  }
+  },[])
 
   const continuousUpdateDataCallback = async (systemId: string,tr:TimeAndDuration) => {
 
@@ -210,13 +234,10 @@ export default function DetailDashboardComponent(){
       return false;
     }
 
-    // @ts-ignore
-    let newData: any[] = []
-    // @ts-ignore
-    let firstNewSampleDate =  res.data.length > 0 ? res.data[0].time : moment();
+    let newData: GraphDataSample[] = []
+    let firstNewSampleDate: number =  res.data.length > 0 ? res.data[0].time : moment().valueOf();
 
     refGraphData.current?.data.forEach(d => {
-      // @ts-ignore
       if (d.time >= tr.start.valueOf() && d.time < firstNewSampleDate) {
         newData.push(d)
       }
@@ -243,30 +264,52 @@ export default function DetailDashboardComponent(){
         }
       }
     }
-    refGraphData.current = {data: newData, devices: devs, totalData: res.totalData, currentValues: res.currentValues, isOnline: res.isOnline}
-    setGraphData(refGraphData.current)
-    //@ts-ignore
-    updateColors(refGraphData.current)
+    const newGraphData: DeviceGraphDataObject = {data: newData, devices: devs, totalData: res.totalData, currentValues: res.currentValues, isOnline: res.isOnline}
+    refGraphData.current = newGraphData
+    setGraphData(newGraphData)
+    updateColors(newGraphData)
     return true;
   }
 
-  const fetchFullGraphData = async (systemId: string,tr:TimeAndDuration) => {
+  const fetchFullGraphData = useCallback(async (systemId: string,tr:TimeAndDuration) => {
     let r : GraphDataDTO;
     try {
       r = await getAllGraphData(systemId, tr.start.valueOf(), tr.end.valueOf())
     }catch(e){
-      console.log(e)
+      console.error(e)
       return false;
     }
-    refGraphData.current = {data: r.data, devices: r.devices || [], totalData: r.totalData, currentValues: r.currentValues, isOnline: r.isOnline}
-    setGraphData(refGraphData.current)
-    updateColors(refGraphData.current)
+    const newGraphData: DeviceGraphDataObject = {data: r.data, devices: r.devices || [], totalData: r.totalData, currentValues: r.currentValues, isOnline: r.isOnline}
+    refGraphData.current = newGraphData
+    setGraphData(newGraphData)
+    updateColors(newGraphData)
     return true;
-  }
+  },[setGraphData, updateColors])
+
+  const handleUnlock = async () => {
+    if (!params.id || !unlockPassword || unlockBusy || unlockCooldown) return;
+    setUnlockBusy(true);
+    setUnlockOpen(false);
+    try {
+      const res = await activateShareAccess(params.id, unlockPassword);
+      if (res.ok) {
+        setLoadError(false);
+        setLoadTick(x => x + 1);
+      } else {
+        toast.error(t("views.dashboard.unlock_invalid"));
+        setUnlockCooldown(true);
+        cooldownTimer.current = setTimeout(() => setUnlockCooldown(false), UNLOCK_COOLDOWN_MS);
+      }
+    } finally {
+      setUnlockBusy(false);
+    }
+  };
+
+  useEffect(() => () => clearTimeout(cooldownTimer.current), []);
 
   useEffect(() => {
     if(params.id){
-      getSystemInfo(""+params.id).then((res) => {
+      getSystemInfo(""+params.id, true).then((res) => {
         if(res.viewData.batteryVoltage){
           if(res.viewData.batteryVoltage<20){
             setMinBV(res.viewData.batteryVoltage-2)
@@ -288,9 +331,11 @@ export default function DetailDashboardComponent(){
           setBooleanStatus(res.status.booleans)
         }
         fetchFullGraphData(res.id,refTimeRange.current.time)
+      }).catch(() => {
+        setLoadError(true)
       })
-     }
-   },[])
+      }
+    },[params.id, loadTick, fetchFullGraphData, upateViewNamings])
 
   return <div>
     {data ? <>
@@ -303,7 +348,18 @@ export default function DetailDashboardComponent(){
           <Button style={{marginLeft:"5px", marginTop: "auto", marginBottom: "auto"}} variant="contained" onClick={() => {
             navigate('/edit/System/'+data.id)
           }}>{t("views.dashboard.edit_system")}</Button>
-        }</h2>
+        }
+        {data.publicFlagOnlyProduction &&
+          <Tooltip title={t("views.dashboard.unlock_more_access")}>
+            <IconButton style={{marginLeft:"10px"}} color="warning" onClick={() => {
+              setUnlockPassword("")
+              setUnlockOpen(true)
+            }}>
+              <VpnKeyOutlinedIcon/>
+            </IconButton>
+          </Tooltip>
+        }
+        </h2>
         {data.description && (
           <div
             style={{
@@ -389,7 +445,78 @@ export default function DetailDashboardComponent(){
         creationDate={data.creationDate}
         systemType={data.type}
       />
-    </>:<><CircularProgress/> {t("common.loading.system")}</>}
+    </>:(loadError ? (
+      <div style={{display: "flex", justifyContent: "center", alignItems: "center", height: "60vh"}}>
+        <Card sx={{maxWidth: 440, width: "100%"}}>
+          <CardContent>
+            <Typography variant="h5" gutterBottom>{t("views.dashboard.unlock_title")}</Typography>
+            <Typography variant="body1" sx={{mb: 2}}>{t("views.dashboard.unlock_text")}</Typography>
+            <TextField
+              label={t("views.dashboard.unlock_password_label")}
+              value={unlockPassword}
+              onChange={(e) => setUnlockPassword(e.target.value)}
+              type={showUnlockPassword ? "text" : "password"}
+              fullWidth
+              margin="normal"
+              onKeyDown={(e) => {if (e.key === "Enter") handleUnlock();}}
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowUnlockPassword(s => !s)}
+                        onMouseDown={(e) => e.preventDefault()}
+                        edge="end"
+                      >
+                        {showUnlockPassword ? <VisibilityOffOutlinedIcon/> : <VisibilityOutlinedIcon/>}
+                      </IconButton>
+                    </InputAdornment>
+                  )
+                }
+              }}
+            />
+            <Button onClick={handleUnlock} disabled={!unlockPassword || unlockBusy || unlockCooldown} variant="contained" fullWidth sx={{mt: 1}}>
+              {t("views.dashboard.unlock_submit")}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    ) : (
+      <><CircularProgress/> {t("common.loading.system")}</>
+    ))}
+      <Dialog open={unlockOpen} onClose={() => setUnlockOpen(false)} maxWidth="xs" fullWidth>
+        <DialogTitle>{t("views.dashboard.unlock_full_data")}</DialogTitle>
+        <DialogContent>
+          <Typography sx={{mb: 2}}>{t("views.dashboard.unlock_text")}</Typography>
+          <TextField
+            label={t("views.dashboard.unlock_password_label")}
+            value={unlockPassword}
+            onChange={(e) => setUnlockPassword(e.target.value)}
+            type={showUnlockPassword ? "text" : "password"}
+            fullWidth
+            onKeyDown={(e) => {if (e.key === "Enter") handleUnlock();}}
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => setShowUnlockPassword(s => !s)}
+                      onMouseDown={(e) => e.preventDefault()}
+                      edge="end"
+                    >
+                      {showUnlockPassword ? <VisibilityOffOutlinedIcon/> : <VisibilityOutlinedIcon/>}
+                    </IconButton>
+                  </InputAdornment>
+                )
+              }
+            }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setUnlockOpen(false)}>{t("common.cancel")}</Button>
+          <Button onClick={handleUnlock} disabled={!unlockPassword || unlockBusy || unlockCooldown} variant="contained">{t("views.dashboard.unlock_submit")}</Button>
+        </DialogActions>
+      </Dialog>
   </div>
 }
 

@@ -20,7 +20,9 @@ export default function ManagersOfTheSystem({systemId,initManagers}:ManagersOfTh
     <SearchUser setUser={setUserToManager}/>
 
     <Button disabled={!userToManager} variant="outlined" onClick={()=>{
-      // @ts-ignore
+      if (!userToManager) {
+        return
+      }
       setManageUser({id:userToManager.id,systemId:systemId,role:"VIEW"}).then((r)=> {
         setListOfManagers(r)
       })

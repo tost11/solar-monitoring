@@ -1,7 +1,7 @@
 import TextField from "@mui/material/TextField";
 import Autocomplete from "@mui/material/Autocomplete";
 import Stack from "@mui/material/Stack";
-import React, {useState} from "react";
+import React, {useState, type ChangeEvent} from "react";
 import {findUsers, GenericDataDTO} from "../api/UserAPIFunctions";
 
 interface SearchUserProps {
@@ -20,7 +20,7 @@ export default function SearchUser({setUser}: SearchUserProps) {
     setTimer(setTimeout(v,400))
   }
 
-  const searchInputChanged = (event:any)=>{
+  const searchInputChanged = (event: ChangeEvent<HTMLTextAreaElement | HTMLInputElement>)=>{
     let nameToFind = event.target.value;
     if(nameToFind.length < 3){
       return;
@@ -32,15 +32,16 @@ export default function SearchUser({setUser}: SearchUserProps) {
     })
   }
 
-  const userSelected = (event:any,_newValue:any)=>{
+  const userSelected = (event: React.SyntheticEvent, _newValue: unknown)=>{
+    const textContent = (event.target as Node).textContent;
 
-    if(event.target.textContent === ""){
+    if(textContent === ""){
       setUserList([])
       setUser(null)
       return
     }
 
-    let obj = userList.find((v)=>v.name === event.target.textContent);
+    let obj = userList.find((v)=>v.name === textContent);
     if(!obj){
       return;
     }

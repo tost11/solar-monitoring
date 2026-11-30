@@ -8,7 +8,8 @@ import {
   fetchLastFiveMinutesCombined,
   getAllCombinedGraphData,
   GraphDataDTO,
-  GraphDataObject
+  GraphDataObject,
+  GraphDataSample
 } from "../api/GraphAPI";
 import CircularProgress from "@mui/material/CircularProgress";
 import TimeAndDateSelector, {generateTimeDuration, TimeAndDuration} from "../Component/time/TimeAndDateSelector";
@@ -44,10 +45,16 @@ export default function SystemCompareView() {
   }
 
   const refGraphData = useRef<GraphDataObject>()
-  const [systems, setSystems] = useState<{data:MultSolarSystemDTO[]}>()
+  const initialTimeRange = generateTimeDuration(initDuration,initDate?initDate:moment())
+  const [systems, setSystems] = useState<{data:MultSolarSystemDTO[]}|undefined>(() => {
+    if ((!paramSystemIds || paramSystemIds.length < 1) && (!paramSys || paramSys.length < 1)) {
+      return {data:[]}
+    }
+    return undefined
+  })
   const [graphData, setGraphData] = useState<GraphDataObject>()
-  const refTimeRange = useRef({autoUpdate:true,time:generateTimeDuration(initDuration,initDate?initDate:moment())})
-  const [timeRange,setTimeRange] = useState(refTimeRange.current)
+  const refTimeRange = useRef({autoUpdate:true,time:initialTimeRange})
+  const [timeRange,setTimeRange] = useState({autoUpdate:true,time:initialTimeRange})
   const [systemMappings,setSystemMappings] = useState<{[key: string]: string}>({})
   const [colorsById,setColorsById] = useState(new Map<string,string>())
   const [checkedSystemIds,setCheckedSystemIds] = useState(new Set<string>())
@@ -57,7 +64,7 @@ export default function SystemCompareView() {
     try {
       r = await getAllCombinedGraphData(systemIds, tr.start.valueOf(), tr.end.valueOf())
     }catch(e){
-      console.log(e)
+      console.error(e)
       return false;
     }
     refGraphData.current = {data: r.data}
@@ -80,10 +87,19 @@ export default function SystemCompareView() {
     return Array.from(sysIds);
   }
 
+  const updateColors = (syses:MultSolarSystemDTO[])=>{
+    let colors = new Map<string,string>()
+
+    let i = 0;
+    syses.forEach(v=>{
+      colors.set(v.id,getGraphColourByIndex(i++))
+    })
+    setColorsById(colors)
+  }
+
   useEffect(()=>{
     //setInitSystemIds(paramSystemIds)
     if((! paramSystemIds || paramSystemIds.length < 1) && (!paramSys || paramSys.length < 1)){
-      setSystems({data:[]})
       return;
     }
 
@@ -91,7 +107,7 @@ export default function SystemCompareView() {
     getMultSystems(sysIds,!login).then(ret=>{
       setSystems({data:ret})
       updateColors(ret)
-      var mappings = {}
+      var mappings: {[key: string]: string} = {}
       var checkedIds = new Set<string>();
       for (let i = 0; i < ret.length; i++) {
         mappings["InputWatt_"+i] = ret[i].viewName;
@@ -104,12 +120,17 @@ export default function SystemCompareView() {
       setSystemMappings(mappings);
       fetchFullGraphData(getIds(ret),refTimeRange.current.time)
     });
+    // mount-only fetch: paramSystemIds/paramSys are re-created from the URL every
+    // render, so they must not be dependencies
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   },[])
 
   const getLabels = (startPattern:string)=>{
-    let ret = [];
-    for (let i = 0; i < systems?.data.length; i++) {
-      //@ts-ignore
+    let ret: string[] = [];
+    if (!systems) {
+      return ret;
+    }
+    for (let i = 0; i < systems.data.length; i++) {
       if(checkedSystemIds.has(systems.data[i].id)) {
         ret.push(startPattern + i);
       }
@@ -127,13 +148,10 @@ export default function SystemCompareView() {
       return false;
     }
 
-    // @ts-ignore
-    let newData: any[] = []
-    // @ts-ignore
-    let firstNewSampleDate =  res.data.length > 0 ? res.data[0].time : moment();
+    let newData: GraphDataSample[] = []
+    let firstNewSampleDate: number =  res.data.length > 0 ? res.data[0].time : moment().valueOf();
 
     refGraphData.current?.data.forEach(d => {
-      // @ts-ignore
       if (d.time >= tr.start.valueOf() && d.time < firstNewSampleDate) {
         newData.push(d)
       }
@@ -148,9 +166,11 @@ export default function SystemCompareView() {
   }
 
   const getActiveColours = ()=>{
-    let colors = [];
-    for (let i = 0; i < systems?.data.length; i++) {
-      //@ts-ignore
+    let colors: string[] = [];
+    if (!systems) {
+      return colors;
+    }
+    for (let i = 0; i < systems.data.length; i++) {
       if(checkedSystemIds.has(systems.data[i].id)) {
         colors.push(getGraphColourByIndex(i))
       }
@@ -161,7 +181,7 @@ export default function SystemCompareView() {
   const internUpdateTimeRange = async (newTimeRange: TimeAndDuration, autoUpdate: boolean, forceReload?: boolean) => {//TODO replace any
 
     navigate({
-      pathname: location.pathname,
+      pathname: window.location.pathname,
       search: "?duration=" + newTimeRange.durationString
         + "&" + getSysIdsFromParams().map(e=>"sys="+e).join("&")
         + (!autoUpdate ? "&date=" + newTimeRange.end.valueOf() : "")
@@ -169,24 +189,12 @@ export default function SystemCompareView() {
     let fullFetch = forceReload || autoUpdate == false || (refTimeRange.current.autoUpdate == false && autoUpdate == true) || newTimeRange.duration != refTimeRange.current.time.duration
     refTimeRange.current = {autoUpdate: autoUpdate, time: newTimeRange}
     setTimeRange(refTimeRange.current)
+    let systemIds = systems ? getIds(systems.data) : []
     if (fullFetch) {
-      // @ts-ignore
-      return await fetchFullGraphData(getIds(systems?.data),newTimeRange)
+      return await fetchFullGraphData(systemIds,newTimeRange)
     } else {
-      // @ts-ignore
-      return await continuousUpdateDataCallback(getIds(systems?.data),newTimeRange)
+      return await continuousUpdateDataCallback(systemIds,newTimeRange)
     }
-  }
-
-  const updateColors = (syses:MultSolarSystemDTO[])=>{
-    //let colors = {main:[],devices:[],inputs:[],outputs:[],batteries:[]}
-    let colors = new Map<string,string>()
-
-    let i = 0;
-    syses.forEach(v=>{
-      colors.set(v.id,getGraphColourByIndex(i++))
-    })
-    setColorsById(colors)
   }
 
   const saveGetColorByName = (name:string)=>{
@@ -217,7 +225,7 @@ export default function SystemCompareView() {
               <div style={{display:"flex",alignContent:"center",marginTop:"15px"}}>
                 <div style={{backgroundColor:"snow"}} className="fakeAccordion ">
                   <LineGraph deviceColours={getActiveColours()} valueNameOverrides={systemMappings} legendOverrideValue={t("components.graph_accordion.input_label_watt")} min={0}
-                             timeRange={refTimeRange.current.time} graphData={graphData} unit="W"
+                             timeRange={timeRange.time} graphData={graphData} unit="W"
                              labels={getLabels("InputWatt_")}
                              defaultDurations={systems.data.map(s=>s.defaultDuration)}/>
                 </div>

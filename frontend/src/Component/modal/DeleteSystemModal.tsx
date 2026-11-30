@@ -1,4 +1,4 @@
-import React from "react";
+import React, {useEffect, useRef} from "react";
 import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
@@ -16,6 +16,13 @@ interface LogoutProps {
 export default function DeleteSystemModal({onClose,open,systemId}: LogoutProps) {
 
   const { t } = useTranslation()
+  const noButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      noButtonRef.current?.focus();
+    }
+  }, [open]);
 
   const logout = ()=>{
     onClose()
@@ -40,7 +47,7 @@ export default function DeleteSystemModal({onClose,open,systemId}: LogoutProps) 
         <Button onClick={deleteUser} color="primary">
           {t("common.yes")}
         </Button>
-        <Button autoFocus onClick={()=>{
+        <Button ref={noButtonRef} onClick={()=>{
           onClose()}
         } color="primary">
           {t("common.no")}

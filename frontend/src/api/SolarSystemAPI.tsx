@@ -108,6 +108,9 @@ export interface EditSolarSystemDTO {
   namings: NamingsDTO;
   deyeSunSerialNumbers?: string;
   calculateCombinedValuesAfterwards?: boolean;
+  status?: AllStatus;
+  managers?: ManagerDTO[];
+  tags?: TagDTO[];
   tokens?: AccessTokenResponseDTO[];
 }
 
@@ -194,13 +197,22 @@ export interface ManagerDTO{
 
 export enum TokenPurpose {
   DATA_PUSH_REST = "DATA_PUSH_REST",
-  DATA_PUSH_ENCRYPTED = "DATA_PUSH_ENCRYPTED"
+  DATA_PUSH_ENCRYPTED = "DATA_PUSH_ENCRYPTED",
+  VIEW = "VIEW"
+}
+
+export type ViewTokenLevel = "ALL" | "PRODUCTION";
+
+export interface ViewPermissionInfo {
+  permission: ViewTokenLevel
+  linkId: string
 }
 
 export interface AccessTokenResponseDTO {
   id: string
   name: string
   purpose: TokenPurpose
+  viewPermission?: ViewPermissionInfo | null
   createdAt: string
   expiresAt?: string
 }
@@ -221,6 +233,52 @@ export interface UpdateAccessTokenDTO {
   regenerateToken: boolean
 }
 
+export interface ShareLinkCreateDTO {
+  secret?: string
+  level: ViewTokenLevel
+  maxUses?: number
+  expiresAt?: string
+  tokenExpiresAt?: string
+  notes?: string
+}
+
+export interface ShareLinkUpdateDTO {
+  level: ViewTokenLevel
+  maxUses?: number
+  expiresAt?: string
+  tokenExpiresAt?: string
+  notes?: string
+}
+
+export interface ShareLinkResponseDTO {
+  id: string
+  secret?: string
+  manual: boolean
+  notes?: string
+  level: ViewTokenLevel
+  remainingUsages?: number
+  expiresAt?: string
+  tokenExpiresAt?: string
+  revoked: boolean
+  createdAt: string
+  lastRedeemedAt?: string
+}
+
+export interface ShareResolveResponseDTO {
+  valid: boolean
+  systemId?: string
+  level?: ViewTokenLevel
+  name?: string
+  expiresAt?: string
+  password?: string
+}
+
+export interface ViewTokenValidateResponse {
+  valid: boolean
+  level?: ViewTokenLevel
+  name?: string
+}
+
 export interface addMangerDTO{
   id:string
   systemId:string
@@ -234,14 +292,6 @@ export interface MultSolarSystemDTO{
   publicMode: SolarSystemPublicMode
   defaultDuration?: number
   viewName: string
-}
-
-export interface PagedResponse<T> {
-  content: T[];
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
 }
 
 export interface SolarSystemSearchParams{
@@ -259,15 +309,15 @@ export function getSystem(id:string):Promise<SolarSystemDTO>{
   return doRequest<SolarSystemDTO>(window.location.origin+"/api/system/"+id,"GET")
 }
 
-export function getSystemInfo(id:string):Promise<SolarSystemDTO>{
-  return doRequest<SolarSystemDTO>(window.location.origin+"/api/system/public/"+id,"GET")
+export function getSystemInfo(id:string, silent?:boolean):Promise<SolarSystemDTO>{
+  return doRequest<SolarSystemDTO>(window.location.origin+"/api/system/public/"+id,"GET",undefined,silent)
 }
 
 export function searchSystems(search:SolarSystemSearchParams):Promise<PagedResponse<SolarSystemListDTO>>{
   return doRequest<PagedResponse<SolarSystemListDTO>>(window.location.origin+"/api/system/search","POST",search)
 }
 
-export function patchSystem(dto:EditSolarSystemDTO):Promise<ManagesSolarSystemDTO> {
+export function patchSystem(dto:EditSolarSystemDTO):Promise<EditSolarSystemDTO> {
   return doRequest(window.location.origin + "/api/system/edit", "POST", dto)
 }
 
@@ -302,6 +352,34 @@ export function deleteSystemToken(systemId: string, tokenId: string): Promise<vo
 
 export function updateSystemToken(systemId: string, tokenId: string, dto: UpdateAccessTokenDTO): Promise<AccessTokenResponseDTO | CreatedAccessTokenResponseDTO> {
   return doRequest<AccessTokenResponseDTO | CreatedAccessTokenResponseDTO>(window.location.origin + "/api/system/tokens/" + systemId + "/" + tokenId, "PATCH", dto)
+}
+
+export function createShareLink(systemId: string, dto: ShareLinkCreateDTO): Promise<ShareLinkResponseDTO> {
+  return doRequest<ShareLinkResponseDTO>(window.location.origin + "/api/system/share-links/" + systemId, "POST", dto)
+}
+
+export function updateShareLink(systemId: string, linkId: string, dto: ShareLinkUpdateDTO): Promise<ShareLinkResponseDTO> {
+  return doRequest<ShareLinkResponseDTO>(window.location.origin + "/api/system/share-links/" + systemId + "/" + linkId, "PATCH", dto)
+}
+
+export function listShareLinks(systemId: string): Promise<ShareLinkResponseDTO[]> {
+  return doRequest<ShareLinkResponseDTO[]>(window.location.origin + "/api/system/share-links/" + systemId, "GET")
+}
+
+export function revokeShareLink(systemId: string, linkId: string): Promise<void> {
+  return doRequestNoBody(window.location.origin + "/api/system/share-links/" + systemId + "/" + linkId + "/revoke", "POST")
+}
+
+export function cleanupShareLink(systemId: string, linkId: string): Promise<void> {
+  return doRequestNoBody(window.location.origin + "/api/system/share-links/" + systemId + "/" + linkId + "/cleanup", "POST")
+}
+
+export function resolveShareLink(systemId: string, secret: string): Promise<ShareResolveResponseDTO> {
+  return doRequest<ShareResolveResponseDTO>(window.location.origin + "/api/system/public/share/resolve", "POST", {systemId, secret})
+}
+
+export function validateViewToken(systemId: string, password: string): Promise<ViewTokenValidateResponse> {
+  return doRequest<ViewTokenValidateResponse>(window.location.origin + "/api/system/public/tokens/validate", "POST", {systemId, password})
 }
 
 export function updateStatistics(systemId:string):Promise<void>{
@@ -346,7 +424,7 @@ export function getStartPageData():Promise<StartPageDataDTO>{
   return doRequest<StartPageDataDTO>(window.location.origin+"/api/tags/startpage","GET")
 }
 
-export function findTagsById(ids:String[]):Promise<TagDTO[]>{
+export function findTagsById(ids:string[]):Promise<TagDTO[]>{
   if(!ids || ids.length == 0) {
     return new Promise((resolve, _reject) => resolve([]));
   }

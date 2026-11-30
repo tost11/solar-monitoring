@@ -22,7 +22,7 @@ interface AccordionProps {
   isInCompareList: boolean
   setInCompareList: (value: boolean)=>void
   style?: React.CSSProperties
-  key?: any
+  key?: React.Key
 }
 
 
@@ -32,7 +32,7 @@ export default function SystemAccordion({key,style,system,isInCompareList,setInC
   const login = useContext(UserContext);
 
   const getSystemTypeDisplay = (type: string) => {
-    const typeKey = type.toLowerCase().replace(/_/g, '-');
+    const typeKey = type.toLowerCase();
     return t(`components.solarsystem.types.${typeKey}`, { defaultValue: type });
   }
 

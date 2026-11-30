@@ -63,8 +63,14 @@ export interface DeviceIdsWrapper{
   [key:string]: DeviceIds
 }
 
+// A single graph sample: a timestamp plus one numeric value per measurement label.
+export interface GraphDataSample{
+  time: number
+  [key: string]: number | null
+}
+
 export interface GraphDataDTO{
-  data:[]
+  data:GraphDataSample[]
   devices: DeviceIdsWrapper
   totalData: TotalData
   currentValues?: CurrentValuesDTO
@@ -72,7 +78,7 @@ export interface GraphDataDTO{
 }
 
 export interface GraphDataObject{
-  data:any[]
+  data:GraphDataSample[]
   totalData: TotalData
   currentValues?: CurrentValuesDTO
   isOnline?: boolean
@@ -86,11 +92,11 @@ export function getAllGraphData(systemId:string,from:number,to:number):Promise<G
   return doRequest<GraphDataDTO>(window.location.origin+"/api/influx/all?systemId="+systemId+"&from="+from+"&to="+to,"GET")
 }
 
-export function getStatisticGraphData(systemId:string,from:number,to:number):Promise<[]>{
+export function getStatisticGraphData(systemId:string,from:number,to:number):Promise<GraphDataSample[]>{
   return doRequest<[]>(window.location.origin+"/api/influx/statistics/all?systemId="+systemId+"&from="+from+"&to="+to,"GET")
 }
 
-export function getStatisticLastTwoDaysGraphData(systemId:string):Promise<[]>{
+export function getStatisticLastTwoDaysGraphData(systemId:string):Promise<GraphDataSample[]>{
   return doRequest<[]>(window.location.origin+"/api/influx/statistics/latest?systemId="+systemId,"GET")
 }
 
@@ -106,10 +112,10 @@ export function fetchLastFiveMinutesCombined(systemIds:string[],duration:number)
   return doRequest<GraphDataDTO>(window.location.origin+"/api/influx/combined/latest?"+systemIds.map(e=>"SystemIds="+e).join("&")+"&duration="+duration,"GET")
 }
 
-export function getCombinedStatisticGraphData(systemIds:string[],from:number,to:number):Promise<[]>{
+export function getCombinedStatisticGraphData(systemIds:string[],from:number,to:number):Promise<GraphDataSample[]>{
   return doRequest<[]>(window.location.origin+"/api/influx/combined/statistics/all?"+systemIds.map(e=>"SystemIds="+e).join("&")+"&from="+from+"&to="+to,"GET")
 }
 
-export function getCombinedStatisticLastTwoDaysGraphData(systemIds:string[]):Promise<[]>{
+export function getCombinedStatisticLastTwoDaysGraphData(systemIds:string[]):Promise<GraphDataSample[]>{
   return doRequest<[]>(window.location.origin+"/api/influx/statistics/latest?"+systemIds.map(e=>"SystemIds="+e).join("&"),"GET")
 }

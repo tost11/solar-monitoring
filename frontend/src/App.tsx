@@ -27,6 +27,8 @@ const TagAggregationView = lazy(() => import("./views/TagAggregationView"));
 const ImpressumView = lazy(() => import("./views/ImpressumView"));
 const PrivacyPolicyView = lazy(() => import("./views/PrivacyPolicyView"));
 const PasswordResetPage = lazy(() => import("./views/PasswordResetPage"));
+const ShareTokenView = lazy(() => import("./views/ShareTokenView"));
+const ViewTokensView = lazy(() => import("./views/ViewTokensView"));
 
 interface Decoded {
   jti: string;
@@ -38,7 +40,6 @@ export default function App() {
 
   let initLogin:Login|undefined = undefined;
   let cookie = getCookie("jwt")
-  //console.log("coockie is: ",cookie)
   if (cookie) {
     try {
       let decoded = jwt_decode<Decoded>(cookie)
@@ -46,14 +47,13 @@ export default function App() {
         initLogin = {id: decoded.jti, name: decoded.sub, jwt: cookie,admin: decoded.admin};
       }
     } catch (_ex) {
-      console.log("Could not parse last login cookie")
+      console.error("Could not parse last login cookie")
     }
   }
 
   const [login, setLogin] = useState<Login|undefined>(initLogin);
 
   const internSetLogin = (l?:Login) => {
-    //console.log("set login ",l)
     if (l && l?.jwt) {
       setCookie("jwt", l.jwt, 30);
     } else {
@@ -98,6 +98,8 @@ export default function App() {
                   <Route path="/tag/:tagId" element={<TagAggregationView/>}/>
                   <Route path="/impressum" element={<ImpressumView/>}/>
                   <Route path="/privacypolicy" element={<PrivacyPolicyView/>}/>
+                  <Route path="/share/:systemId/:secret" element={<ShareTokenView/>}/>
+                  <Route path="/view-tokens" element={<ViewTokensView/>}/>
                   <Route path="/" element={<StartPage/>}/>
                   <Route
                     path="*"
@@ -116,6 +118,8 @@ export default function App() {
                   <Route path="/impressum" element={<ImpressumView/>}/>
                   <Route path="/privacypolicy" element={<PrivacyPolicyView/>}/>
                   <Route path="/reset-password" element={<PasswordResetPage/>}/>
+                  <Route path="/share/:systemId/:secret" element={<ShareTokenView/>}/>
+                  <Route path="/view-tokens" element={<ViewTokensView/>}/>
                   <Route path="*" element={<StartPage/>}/> </Routes>
                 }
               </Suspense>

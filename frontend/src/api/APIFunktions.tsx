@@ -1,11 +1,21 @@
 import {toast} from "react-toastify";
+import {viewTokenForPath} from "./viewTokens";
 
-export async function doRequest<T>(path: string, method: string,body?: any):Promise<T> {
+function buildHeader(path: string) {
+  const header: Record<string, string> = {
+    'Content-Type': 'application/json'
+  };
+  const viewToken = viewTokenForPath(path);
+  if (viewToken) {
+    header['X-View-Token'] = viewToken;
+  }
+  return header;
+}
+
+export async function doRequest<T>(path: string, method: string,body?: unknown, silent?: boolean):Promise<T> {
     let header;
     let init;
-    header = {
-      'Content-Type': 'application/json'
-    }
+    header = buildHeader(path)
     if (method.toLocaleUpperCase() !== "GET") {
       init = {
         method: method,
@@ -20,11 +30,13 @@ export async function doRequest<T>(path: string, method: string,body?: any):Prom
     }
     let resp = await fetch(path,init);
     if (!resp.ok) {
-      try{
-        let data = await resp.json();
-        toast.error(data.error)
-      }catch (_ex){
-        toast.error('Error on fetching data')
+      if (!silent) {
+        try{
+          let data = await resp.json();
+          toast.error(data.error)
+        }catch (_ex){
+          toast.error('Error on fetching data')
+        }
       }
       throw resp;
     }
@@ -32,12 +44,10 @@ export async function doRequest<T>(path: string, method: string,body?: any):Prom
 }
 
 
-export async function doRequestNoBody(path: string, method: string,body?: any) {
+export async function doRequestNoBody(path: string, method: string,body?: unknown, silent?: boolean) {
   let header;
   let init;
-  header = {
-    'Content-Type': 'application/json'
-  }
+  header = buildHeader(path)
   if (method.toLocaleUpperCase() !== "GET") {
     init = {
       method: method,
@@ -52,13 +62,14 @@ export async function doRequestNoBody(path: string, method: string,body?: any) {
   }
   let resp = await fetch(path,init);
   if (!resp.ok) {
-    try{
-      let data = await resp.json();
-      toast.error(data.error)
-    }catch (_ex){
-      toast.error('Error on fetching data')
+    if (!silent) {
+      try{
+        let data = await resp.json();
+        toast.error(data.error)
+      }catch (_ex){
+        toast.error('Error on fetching data')
+      }
     }
     throw resp;
   }
 }
-

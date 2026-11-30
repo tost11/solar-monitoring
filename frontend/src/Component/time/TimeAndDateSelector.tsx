@@ -42,8 +42,6 @@ export default function TimeAndDateSelector({timezone,onChange,timeRanges,_minDa
   const { t } = useTranslation()
 
   const dateChanged = (date:Moment,nowButton:boolean) =>{
-    console.log("changed date is: ",date)
-
     onChange({time:{
       end: moment(date),
       start: moment(date.valueOf() - timeRange.time.duration),
@@ -71,8 +69,9 @@ export default function TimeAndDateSelector({timezone,onChange,timeRanges,_minDa
             value={timezone ? timeRange.time.end.clone().tz(timezone):timeRange.time.end}
             maxDate={timezone ? moment.tz(timezone).add(1,"minutes"): moment().add(1,"minutes")}
             onChange={(newValue) => {
-              // @ts-ignore
-              dateChanged(newValue,false)
+              if (newValue != null) {
+                dateChanged(newValue,false)
+              }
             }}/>:
           <DateTimePicker
             label={t("components.date_selector.date")}
@@ -80,8 +79,9 @@ export default function TimeAndDateSelector({timezone,onChange,timeRanges,_minDa
             ampm={false}
             maxDateTime={timezone ? moment.tz(timezone).add(1,"minutes"): moment().add(1,"minutes")}
             onChange={(newValue) => {
-              // @ts-ignore
-              dateChanged(newValue,false)
+              if (newValue != null) {
+                dateChanged(newValue,false)
+              }
             }}
         />}
       </div>

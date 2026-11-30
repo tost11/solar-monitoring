@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from "react";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import Modal from "@mui/material/Modal";
 import {apiGetAvailableTags, TagDTO} from "../api/UserAPIFunctions";
@@ -44,20 +45,19 @@ export default function TagModal({addTag,onClose,open,currentTags}: TagModalProp
         <div style={{flexWrap:"wrap", display:"flex",padding:"10px",gap:"10px"}}>
           {tags.map((tag,i)=>{
             let inCurrentTags = currentTags.find((curTag)=>curTag.id === tag.id);
-            return <div key={i} style={{
+            return <Button key={i} style={{
               display: "flex",
               flexWrap: "wrap",
               backgroundColor: tag.color,
-              padding: "10px",
-              paddingLeft: "15px",
-              paddingRight: "15px",
+              padding: "10px 15px",
               borderRadius: "20px",
-              cursor: inCurrentTags ? "auto" :"pointer"
+              textTransform: "none",
+              cursor: inCurrentTags ? "auto" : "pointer"
             }} onClick={() => {
               if (!inCurrentTags) {
                 addTag(tag)
               }
-            }}>{tag.name}{inCurrentTags && (" (" + t("components.tags.used") +")")}</div>
+            }}>{tag.name}{inCurrentTags && (" (" + t("components.tags.used") +")")}</Button>
           })}
         </div> :
         <div><CircularProgress/>{t("components.tags.loading")}</div>

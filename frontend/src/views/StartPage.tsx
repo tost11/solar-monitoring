@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, {Fragment, useEffect, useState} from "react";
 import {
   getStartPageData, SolarSystemListDTO,
   TagSolarSystemDTO
@@ -63,7 +63,7 @@ const crateNavigationParams = (systems:SolarSystemListDTO[])=>{
   return ret;
 }
 
-function RenderTagSystemsAccordion({key,tagSolarSystems: tagSolarSystemDTO}){
+function RenderTagSystemsAccordion({tagSolarSystems: tagSolarSystemDTO}:{tagSolarSystems: TagSolarSystemDTO}){
 
   const navigate = useNavigate()
 
@@ -74,15 +74,16 @@ function RenderTagSystemsAccordion({key,tagSolarSystems: tagSolarSystemDTO}){
   const totalInputWatt = getTotalProduction(tagSolarSystemDTO.systems);
   const totalProducedWH = getTotalProducedWH(tagSolarSystemDTO.systems);
 
-  return <Accordion key={key} defaultExpanded>
+  return <Accordion defaultExpanded>
     <AccordionSummary
+      component="div"
       expandIcon={<ExpandMoreIcon/>}
       aria-controls="panel1a-content"
       id="panel1a-header"
     >
       <div className="defaultFlex" style={{fontSize: "18px"}}>
         Systems with tag:
-        <span
+        <Button
           onClick={(e) => {
             e.stopPropagation();
             navigate(`/tag/${tagSolarSystemDTO.tag.id}`);
@@ -94,11 +95,11 @@ function RenderTagSystemsAccordion({key,tagSolarSystems: tagSolarSystemDTO}){
             paddingLeft:"15px",
             paddingRight:"15px",
             borderRadius:"20px",
-            cursor:"pointer"
+            textTransform:"none"
           }}
         >
           {tagSolarSystemDTO.tag.name}
-        </span>
+        </Button>
         <span>Online: <span style={{color:dif <= 0 ? "red": dif >= 1 ? "green" : "orange"}}>{numOnline}</span>/{tagSolarSystemDTO.systems.length}</span>
         {totalInputWatt > 0 && <span>Current Power: {formatDefaultValueWithUnit(totalInputWatt,"W",0)}</span>}
         <span>Total Output: {formatDefaultValueWithUnit(totalProducedWH,"Wh", 2, true)}</span>
@@ -109,14 +110,14 @@ function RenderTagSystemsAccordion({key,tagSolarSystems: tagSolarSystemDTO}){
       </div>
     </AccordionSummary>
     <AccordionDetails style={{backgroundColor:"floralwhite"}}>
-      {tagSolarSystemDTO.systems.map((k, i) => {
-        return <>
+      {tagSolarSystemDTO.systems.map((k) => {
+        return <Fragment key={k.id}>
           <Divider style={{marginTop:"2px"}}/>
-          <div style={{margin:"5px"}} key={i} className="defaultFlex">
+          <div style={{margin:"5px"}} className="defaultFlex">
             <b className={"marginCenterTopBottom"}>{k.name}</b>
             <div className={"marginCenterTopBottom"}>Type:{k.type}</div>
             {k.currentValues ? <>
-                <div className={"marginCenterTopBottom"} style={{color: k.currentValues.inputWatt > 0 ? "green" : "DarkOrange"}}>Online</div>
+                <div className={"marginCenterTopBottom"} style={{color: (k.currentValues.inputWatt ?? 0) > 0 ? "green" : "DarkOrange"}}>Online</div>
                 {k.currentValues.inputWatt !== undefined && <div
                   className={"marginCenterTopBottom"}>{formatDefaultValueWithUnit(k.currentValues.inputWatt, "W", 0)}</div>}
               </> :
@@ -130,7 +131,7 @@ function RenderTagSystemsAccordion({key,tagSolarSystems: tagSolarSystemDTO}){
             }
           </div>
           <Divider/>
-        </>}
+        </Fragment>}
       )}
     </AccordionDetails>
   </Accordion>
@@ -223,17 +224,20 @@ export default function StartPage(){
           marginTop: "1rem"
         }}>
           {aggregationTags.map(tag => (
-            <span
+            <Button
               key={tag.id}
               className="clickable-tag"
               onClick={() => navigate(`/tag/${tag.id}`)}
               style={{
                 backgroundColor: tag.color,
+                padding: "8px 15px",
+                borderRadius: "20px",
+                textTransform: "none"
               }}
             >
               {tag.name}
               <ArrowForwardIcon style={{ fontSize: "16px" }} />
-            </span>
+            </Button>
           ))}
         </div>
         <Divider style={{ marginTop: "2rem" }} />
