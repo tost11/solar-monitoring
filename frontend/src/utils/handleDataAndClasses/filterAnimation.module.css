@@ -1,0 +1,312 @@
+.animation0 {
+  animation: animation0 5s 1 linear;
+}
+
+/**
+5: 8s, 10,90
+4: 6s, 20,80
+3: 5s, 30,70
+2: 5s 35,65
+1: 5s, 40,60
+*/
+@keyframes animation0 {
+  40%,60% {
+    margin-left: -564px;
+  }
+  100% {
+    margin-left: -402px;
+  }
+}
+
+.animation1 {
+  animation: animation1 5s 1 linear;
+}
+
+@keyframes animation1 {
+  40%,60% {
+    margin-left: -512px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+
+.animation2 {
+  animation: animation2 5s 1 linear;
+}
+
+@keyframes animation2 {
+  40%,60% {
+    margin-left: -462px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+
+.animation3 {
+  animation: animation3 5s 1 linear;
+}
+
+@keyframes animation3 {
+  35%,65% {
+    margin-left: -410px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation4 {
+  animation: animation4 5s 1 linear;
+}
+
+@keyframes animation4 {
+  35%,65% {
+    margin-left: -358px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation5 {
+  animation: animation5 5s 1 linear;
+}
+
+@keyframes animation5 {
+  35%,65% {
+    margin-left: -303px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation6 {
+  animation: animation6 5s 1 linear;
+}
+
+@keyframes animation6 {
+  40%,60% {
+    margin-left: -252px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation7 {
+  animation: animation7 5s 1 linear;
+}
+
+@keyframes animation7 {
+  35%,65% {
+    margin-left: -200px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation8 {
+  animation: animation8 5s 1 linear;
+}
+
+@keyframes animation8 {
+  30%,70% {
+    margin-left: -145px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation9 {
+  animation: animation9 5s 1 linear;
+}
+
+@keyframes animation9 {
+  30%,70% {
+    margin-left: -93px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation10 {
+  animation: animation10 6s 1 linear;
+}
+
+@keyframes animation10 {
+  20%,80% {
+    margin-left: -41px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation11 {
+  animation: animation11 6s 1 linear;
+}
+
+@keyframes animation11 {
+  20%,80% {
+    margin-left: 11px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation12 {
+  animation: animation12 7s 1 linear;
+}
+
+@keyframes animation12 {
+  10%,90% {
+    margin-left: 63px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation13 {
+  animation: animation13 6s 1 linear;
+}
+
+@keyframes animation13 {
+  20%,80% {
+    margin-left: -115px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation14 {
+  animation: animation14 5s 1 linear;
+}
+
+@keyframes animation14 {
+  30%,70% {
+    margin-left: 163px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation15 {
+  animation: animation15 6s 1 linear;
+}
+
+@keyframes animation15 {
+  20%,80% {
+    margin-left: 220px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+
+.animation16 {
+  animation: animation16 5s 1 linear;
+}
+
+@keyframes animation16 {
+  30%,70% {
+    margin-left: 272px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation17 {
+  animation: animation17 5s 1 linear;
+}
+
+@keyframes animation17 {
+  35%,65% {
+    margin-left: 325px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation18 {
+  animation: animation18 5s 1 linear;
+}
+
+@keyframes animation18 {
+  40%,60% {
+    margin-left: 377px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation19 {
+  animation: animation19 5s 1 linear;
+}
+
+@keyframes animation19 {
+  40%,60% {
+    margin-left: 429px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation20 {
+  animation: animation20 5s 1 linear;
+}
+
+@keyframes animation20 {
+  40%,60% {
+    margin-left: 481px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation21 {
+  animation: animation21 5s 1 linear;
+}
+
+@keyframes animation21 {
+  40%,60% {
+    margin-left: 532px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}.animation22 {
+  animation: animation22 5s 1 linear;
+}
+
+@keyframes animation22 {
+  40%,60% {
+    margin-left: 587px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+.animation23 {
+  animation: animation23 5s 1 linear;
+}
+
+@keyframes animation23 {
+  40%,60% {
+    margin-left: 638px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}
+
+
+.animation24 {
+  animation: animation24 5s 1 linear;
+}
+
+@keyframes animation24 {
+  40%,60% {
+    margin-left: 690px;
+  }
+  100% {
+    margin-left: -222px;
+  }
+}

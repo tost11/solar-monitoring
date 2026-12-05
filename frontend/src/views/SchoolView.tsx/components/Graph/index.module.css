@@ -1,0 +1,56 @@
+
+.container {
+  margin-top: 50px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+
+}
+
+.yAxisLabel {
+  position: absolute;
+  margin-top: 0px;
+  margin-left: 20px;
+	display: flex;
+	align-items: center;
+}
+
+
+
+.xAxisLabel {
+  position: absolute;
+  margin-left: 770px;
+  margin-top: 170px;
+}
+
+.legend {
+  padding: 0 0 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.legend .title {
+  text-decoration: underline;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.ball {
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+  background-color: var(--primary-color-yellow);
+  margin: 10px;
+}
+
+.line {
+  width: 15px;
+  height: 5px;
+  background-color: var(--primary-color-cyan);
+  margin: 10px;
+  border-radius: 3px;
+}

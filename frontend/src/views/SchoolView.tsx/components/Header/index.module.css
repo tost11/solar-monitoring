@@ -1,0 +1,25 @@
+.container {
+  border-bottom: var(--primary-border);
+  width: 100%;
+  font-size: 30px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+}
+
+.icon {
+  width: 28px;
+  height: 28px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-right: 20px;
+}
+
+.icon img {
+  padding: 2px;
+  width: 60%;
+  height: 85%;
+}
