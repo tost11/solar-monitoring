@@ -1,6 +1,6 @@
 {
   "name": "solar-monitoring",
-  "version": "0.0.0",
+  "version": "0.2.3",
   "type": "module",
   "description": "epic solar frontend",
   "scripts": {
@@ -23,7 +23,8 @@
     "@date-io/moment": "^3.2.0",
     "@mui/icons-material": "^9.0.1",
     "@mui/lab": "^9.0.0-beta.3",
-    "@mui/material": "^9.0.1",
+    "@mui/material": "^9.6.0",
+    "@mui/x-charts": "^9.18.1",
     "@mui/x-date-pickers": "^9.1.0",
     "@types/recharts": "^1.8.29",
     "history": "^5.3.0",
@@ -46,7 +47,7 @@
     "@babel/preset-env": "^7.29.5",
     "@babel/preset-typescript": "^7.28.5",
     "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
     "@parcel/transformer-raw": "^2.16.4",
     "@parcel/transformer-typescript-tsc": "^2.16.4",
     "@types/react": "^18.3.3",

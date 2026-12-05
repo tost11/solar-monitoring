@@ -1,0 +1,86 @@
+.tiles {
+  height: 100%;
+  
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  font-family: Roboto, Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.25;
+  letter-spacing: 0.03333em;
+}
+
+.tiles .center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tiles .center span {
+  margin-top: 5px;
+  font-size: 24px;
+}
+
+.tiles .border {
+  width: 175px;
+  height: 175px;
+  border: var(--primary-border);
+  border-radius: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.tiles > div:nth-child(2) {
+  opacity: 0.7;
+  margin-bottom: 20px;
+}
+
+
+
+.transferRate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 175px;
+  height: 175px;
+  border: var(--primary-border);
+  border-radius: 20px;
+}
+
+.transferRate div {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.transferRate > span {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.transferRate > span:first-child {
+  margin-top: 10px;
+}
+
+.transferRate div span {
+  font-size: 24px;
+  margin-right: 20px;
+  margin-bottom: 10px;
+}
+
+.transferRateImg {
+  width: 50px;
+  height: 50px;
+}
+
+.tilesImg {
+  width: 175px;
+  height: 175px;
+  border-radius: 20px;
+}

@@ -1,0 +1,709 @@
+.hidden {
+  opacity: 0;
+}
+
+.animation0 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation0; 
+  animation-duration: 2s;
+  animation-delay: 2s;
+  animation-iteration-count: 1;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation0 {
+  0% {
+    left: 280px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 280px;
+    opacity: 0;
+  }
+}
+
+.animation1 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation1; 
+  animation-duration: 2s;
+  animation-delay: 2s;
+  animation-iteration-count: 1;
+  animation-timing-function: ease-in;
+  
+  
+}
+
+@keyframes animation1 {
+  0% {
+    left: 307px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 307px;
+    opacity: 0;
+  }
+}
+
+.animation2 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation2; 
+  animation-duration: 2s;
+  animation-delay: 2s;
+  animation-iteration-count: 1;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation2 {
+  0% {
+    left: 333px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 333px;
+    opacity: 0;
+  }
+}
+
+.animation3 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation3; 
+  animation-duration: 1s;
+  animation-delay: 2s;
+  animation-iteration-count: 2;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation3 {
+  0% {
+    left: 359px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 359px;
+    opacity: 0;
+  }
+}
+.animation4 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation4; 
+  animation-duration: 1s;
+  animation-delay: 2s;
+  animation-iteration-count: 2;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation4 {
+  0% {
+    left: 385px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 385px;
+    opacity: 0;
+  }
+}
+.animation5 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation5; 
+  animation-duration: 1s;
+  animation-delay: 2s;
+  animation-iteration-count: 2;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation5 {
+  0% {
+    left: 411px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 411px;
+    opacity: 0;
+  }
+}
+.animation6 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation6; 
+  animation-duration: 2s;
+  animation-delay: 2s;
+  animation-iteration-count: 1;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation6 {
+  0% {
+    left: 437px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 437px;
+    opacity: 0;
+  }
+}
+.animation7 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation7; 
+  animation-duration: 1s;
+  animation-delay: 2s;
+  animation-iteration-count: 2;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation7 {
+  0% {
+    left: 463px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 463px;
+    opacity: 0;
+  }
+}
+.animation8 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation8; 
+  animation-duration: 0.66s;
+  animation-delay: 2s;
+  animation-iteration-count: 3;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation8 {
+  0% {
+    left: 490px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 490px;
+    opacity: 0;
+  }
+}
+.animation9 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation9; 
+  animation-duration: 0.66s;
+  animation-delay: 2s;
+  animation-iteration-count: 3;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation9 {
+  0% {
+    left: 516px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 516px;
+    opacity: 0;
+  }
+}
+.animation10 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation10; 
+  animation-duration: 0.5s;
+  animation-delay: 2s;
+  animation-iteration-count: 4;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation10 {
+  0% {
+    left: 542px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 542px;
+    opacity: 0;
+  }
+}
+.animation11 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation11; 
+  animation-duration: 0.5s;
+  animation-delay: 2s;
+  animation-iteration-count: 4;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation11 {
+  0% {
+    left: 568px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 568px;
+    opacity: 0;
+  }
+}
+.animation12 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation12; 
+  animation-duration: 0.8s;
+  animation-delay: 2s;
+  animation-iteration-count: 5;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation12 {
+  0% {
+    left: 595px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 595px;
+    opacity: 0;
+  }
+}
+.animation13 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation13; 
+  animation-duration: 0.5s;
+  animation-delay: 2s;
+  animation-iteration-count: 4;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation13 {
+  0% {
+    left: 620px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 620px;
+    opacity: 0;
+  }
+}
+.animation14 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation14; 
+  animation-duration: 0.66s;
+  animation-delay: 2s;
+  animation-iteration-count: 3;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation14 {
+  0% {
+    left: 647px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 647px;
+    opacity: 0;
+  }
+}
+.animation15 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation15; 
+  animation-duration: 0.5s;
+  animation-delay: 2s;
+  animation-iteration-count: 4;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation15 {
+  0% {
+    left: 673px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 673px;
+    opacity: 0;
+  }
+}
+.animation16 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation16; 
+  animation-duration: 0.66s;
+  animation-delay: 2s;
+  animation-iteration-count: 3;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation16 {
+  0% {
+    left: 699px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 699px;
+    opacity: 0;
+  }
+}
+.animation17 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation17; 
+  animation-duration: 1s;
+  animation-delay: 2s;
+  animation-iteration-count: 2;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation17 {
+  0% {
+    left: 725px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 725px;
+    opacity: 0;
+  }
+}
+.animation18 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation18; 
+  animation-duration: 2s;
+  animation-delay: 2s;
+  animation-iteration-count: 1;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation18 {
+  0% {
+    left: 751px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 751px;
+    opacity: 0;
+  }
+}
+.animation19 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation19; 
+  animation-duration: 2s;
+  animation-delay: 2s;
+  animation-iteration-count: 1;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation19 {
+  0% {
+    left: 777px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 777px;
+    opacity: 0;
+  }
+}
+.animation20 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation20; 
+  animation-duration: 2s;
+  animation-delay: 2s;
+  animation-iteration-count: 1;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation20 {
+  0% {
+    left: 804px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 804px;
+    opacity: 0;
+  }
+}
+.animation21 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation21; 
+  animation-duration: 2s;
+  animation-delay: 2s;
+  animation-iteration-count: 1;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation21 {
+  0% {
+    left: 830px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 830px;
+    opacity: 0;
+  }
+}
+.animation22 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation22; 
+  animation-duration: 2s;
+  animation-delay: 2s;
+  animation-iteration-count: 1;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation22 {
+  0% {
+    left: 856px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 856px;
+    opacity: 0;
+  }
+}
+.animation23 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation23; 
+  animation-duration: 2s;
+  animation-delay: 2s;
+  animation-iteration-count: 1;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation23 {
+  0% {
+    left: 882px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 882px;
+    opacity: 0;
+  }
+}
+.animation24 {
+  position: absolute;
+  top: 570px;
+  width: 10px;
+  height: 10px;
+  border: var(--primary-border);
+  border-radius: 100%;
+  animation-name: animation24; 
+  animation-duration: 2s;
+  animation-delay: 2s;
+  animation-iteration-count: 1;
+  animation-timing-function: ease-in;
+}
+
+@keyframes animation24 {
+  0% {
+    left: 908px;
+    opacity: 1;
+  }
+  90%{
+    opacity: 0.3;
+  }
+  100% {
+    top: 730px;
+    left: 908px;
+    opacity: 0;
+  }
+}

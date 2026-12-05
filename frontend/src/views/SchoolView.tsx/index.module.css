@@ -1,0 +1,73 @@
+:root {
+  --primary-border: 1px solid #00000087;
+  --secondary-border: 2px solid #00000087;
+  
+  --primary-color-black: #00000087;
+  --secondary-color-black: #00000012;
+  
+  --debug-color: #330051;
+  
+  --primary-color-yellow: #ffb422;
+  
+  --primary-color-blue: #4254fb;
+
+  --primary-color-cyan: #25beaa;
+  
+}
+
+.page {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+.verticalContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.footer {
+  opacity: 0.3;
+  margin-top: -25px;
+  display: flex;
+}
+
+.footer .container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0px 10px;
+}
+
+.footer .divider {
+  height: 100px;
+  width: 2px;
+  background-color: var(--primary-color-black);
+}
+
+
+.logo0 {
+  width: 150px;
+}
+
+.logo1 {
+  width: 200px;
+}
+
+.logo2 {
+  width: 130px;
+}
+
+.logo3 {
+  width: 50px;
+}
+
+.horizontalContainer {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
