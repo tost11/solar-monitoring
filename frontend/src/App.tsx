@@ -27,7 +27,6 @@ const TagAggregationView = lazy(() => import("./views/TagAggregationView"));
 const ImpressumView = lazy(() => import("./views/ImpressumView"));
 const PrivacyPolicyView = lazy(() => import("./views/PrivacyPolicyView"));
 const PasswordResetPage = lazy(() => import("./views/PasswordResetPage"));
-const SchoolView = lazy(() => import("./views/SchoolView.tsx/index"));
 
 interface Decoded {
   jti: string;
@@ -79,7 +78,7 @@ export default function App() {
         />
         <BrowserRouter>
             <UserContext.Provider value={login}>
-               {/* <MenuBar setLogin={internSetLogin}/>  */}
+              <MenuBar setLogin={internSetLogin}/>
               <Suspense fallback={
                 <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '80vh'}}>
                   <CircularProgress />
@@ -99,9 +98,6 @@ export default function App() {
                   <Route path="/tag/:tagId" element={<TagAggregationView/>}/>
                   <Route path="/impressum" element={<ImpressumView/>}/>
                   <Route path="/privacypolicy" element={<PrivacyPolicyView/>}/>
-
-                  <Route path="/school" element={<SchoolView />} /> 
-
                   <Route path="/" element={<StartPage/>}/>
                   <Route
                     path="*"

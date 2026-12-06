@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     /* Basic Options */
-    "incremental": true,                   /* Enable incremental compilation */
+    // "incremental": true,                   /* Enable incremental compilation */
     "target": "ES2020",                       /* Specify ECMAScript target version: 'ES3' (default), 'ES5', 'ES2015', 'ES2016', 'ES2017', 'ES2018', 'ES2019' or 'ESNEXT'. */
     "module": "esnext",                       /* Specify module code generation: 'none', 'commonjs', 'amd', 'system', 'umd', 'es2015', or 'ESNext'. */
     // "lib": [],                             /* Specify library files to be included in the compilation. */
@@ -20,7 +20,7 @@
     // "noEmit": true,                        /* Do not emit outputs. */
     // "importHelpers": true,                 /* Import emit helpers from 'tslib'. */
     // "downlevelIteration": true,            /* Provide full support for iterables in 'for-of', spread, and destructuring when targeting 'ES5' or 'ES3'. */
-    "isolatedModules": true,               /* Transpile each file as a separate module (similar to 'ts.transpileModule'). */
+    // "isolatedModules": true,               /* Transpile each file as a separate module (similar to 'ts.transpileModule'). */
 
     /* Strict Type-Checking Options */
     "strict": true,                           /* Enable all strict type-checking options. */
@@ -33,7 +33,7 @@
     //
     // Has to be set to false because default for strict: ture is true and this caused issues with CSP settings
     // runtime.js:390 Uncaught EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "default-src 'self'".
-    //"alwaysStrict": false,                    /* Parse in strict mode and emit "use strict" for each source file. */
+    "alwaysStrict": false,                    /* Parse in strict mode and emit "use strict" for each source file. */
 
     /* Additional Checks */
     // "noUnusedLocals": true,                /* Report errors on unused locals. */
@@ -43,7 +43,7 @@
 
     /* Module Resolution Options */
 	// "moduleResolution": "node",              /* Specify module resolution strategy: 'node' (Node.js) or 'classic' (TypeScript pre-1.6). */
-	  // "baseUrl": "src",						          /* Base directory to resolve non-absolute module names. */
+	// "baseUrl": "./src",						          /* Base directory to resolve non-absolute module names. */
     // "paths": {								              /* A series of entries which re-map imports to lookup locations relative to the 'baseUrl'. */
     //   "~/*": ["./*"]
     // },
