@@ -9,7 +9,7 @@
   "batteryTotalKWH": 11.22, //float
 
   //total values by in and output and ac and dc
-  "inputDCTotalKWH": 6.25, //floatcccccctejfnhlhfvbijinuteerclcrbnukkbdgglgddb
+  "inputDCTotalKWH": 6.25, //float
 
   "inputACTotalKWH": 6, //float
   "outputDCTotalKWH": 5.25, //float
