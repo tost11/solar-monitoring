@@ -1,4 +1,6 @@
 import React, {useEffect, useState} from "react";
+import Box from "@mui/material/Box";
+import CircularProgress from "@mui/material/CircularProgress";
 import {EditSolarSystemDTO, getSystemForEdit} from "../api/SolarSystemAPI";
 import {useParams} from "react-router-dom";
 import CreateSystemView from "./CreateSystemView";
@@ -23,7 +25,7 @@ export default function EditSystemView() {
   }, [params.id])
 
   if (!data) {
-    return <div>Loading...</div>
+    return <Box sx={{display: "flex", justifyContent: "center", mt: 4}}><CircularProgress/></Box>
   }
 
   return <CreateSystemView data={data}/>

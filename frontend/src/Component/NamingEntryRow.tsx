@@ -7,6 +7,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import React from "react";
 import {useTranslation} from "react-i18next";
+import {entryRowSx} from "./utils/entryRowSx";
 
 export interface NamingEntryRowProps {
   name: string
@@ -20,7 +21,7 @@ export default function NamingEntryRow({name, id1, id2, onEdit, onDelete}: Namin
 
   const {t} = useTranslation()
 
-  return <Stack direction="row" spacing={1} sx={{alignItems: "center", justifyContent: "space-between", maxWidth: "500px", border: 1, borderColor: "divider", borderRadius: 1, backgroundColor: "background.paper", px: "5px", pt: "10px", pb: "5px"}}>
+  return <Stack direction="row" spacing={1} sx={{alignItems: "center", justifyContent: "space-between", maxWidth: "500px", ...entryRowSx, pt: "10px", pb: "5px"}}>
     <Stack direction="row" spacing={1} sx={{alignItems: "center", minWidth: 0}}>
       <Typography variant="body1" sx={{textAlign: "left", fontWeight: "bold", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{name}</Typography>
       <Stack direction="row" spacing={1} sx={{alignItems: "center", flexShrink: 0}}>

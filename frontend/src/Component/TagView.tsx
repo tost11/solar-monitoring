@@ -1,6 +1,8 @@
 import {TagDTO} from "../api/UserAPIFunctions";
-import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
+import Chip from "@mui/material/Chip";
+import Stack from "@mui/material/Stack";
 import React from "react";
+import {getContrastText} from "./utils/ColorUtils";
 
 interface TagViewProps {
   tags: TagDTO[],
@@ -9,22 +11,17 @@ interface TagViewProps {
 }
 
 export default function TagView({tags,onDelete,showDelete}: TagViewProps) {
-  return <div style={{flexWrap: "wrap", display: "flex", padding: "10px", gap: "10px"}}>
-    {tags.map((tag, i) => {
-        return <div key={i} style={{
-          display: "flex",
-          flexWrap: "wrap",
-          backgroundColor: tag.color,
-          padding: "10px",
-          paddingLeft: "15px",
-          paddingRight: "15px",
-          borderRadius: "20px"
-        }}>
-          <div style={{margin: "auto"}}>{tag.name}</div>
-          {showDelete && <DeleteForeverIcon style={{padding: "2px", cursor: "pointer"}} onClick={() => onDelete(tag)}
-                             fontSize="small"/>}
-        </div>
+  return <Stack direction="row" useFlexGap sx={{flexWrap: "wrap", gap: "10px", padding: "10px"}}>
+    {tags.map((tag) => {
+        const textColor = getContrastText(tag.color);
+        return <Chip key={tag.id} label={tag.name}
+                     onDelete={showDelete ? () => onDelete(tag) : undefined}
+                     sx={{
+                       backgroundColor: tag.color,
+                       color: textColor,
+                       "& .MuiChip-deleteIcon": {color: textColor}
+                     }}/>
       }
     )}
-  </div>
+  </Stack>
 }

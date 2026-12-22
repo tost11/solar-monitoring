@@ -12,6 +12,7 @@ import Typography from "@mui/material/Typography";
 import DeleteIcon from '@mui/icons-material/Delete';
 import {UserContext} from "../context/UserContext";
 import {useTranslation} from "react-i18next";
+import {entryRowSx} from "./utils/entryRowSx";
 
 interface ManagerComponentProps{
   manager:ManagerDTO
@@ -35,7 +36,7 @@ export default function ManagerComponent({manager,systemId,setListOfManagers}:Ma
   const deleteManager = () => {
     deleteMangerRelation(manager.id,systemId).then((r)=>setListOfManagers(r.managers))
   }
-  return(<Stack direction="row" spacing={1} useFlexGap sx={{alignItems: "center", flexWrap: "wrap", border: 1, borderColor: "divider", borderRadius: 1, backgroundColor: "background.paper", px: "5px", py: "5px", ...(isSelf && {pointerEvents: "none", opacity: 0.6})}}>
+  return(<Stack direction="row" spacing={1} useFlexGap sx={{alignItems: "center", flexWrap: "wrap", ...entryRowSx, py: "5px", ...(isSelf && {pointerEvents: "none", opacity: 0.6})}}>
     <Typography variant="body1" sx={{fontWeight: "bold", flexGrow: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{manager.userName}</Typography>
     {isSelf && <Chip label={t("components.manager.you")} size="small" variant="outlined" sx={{flexShrink: 0}}/>}
     <Stack direction="row" spacing={1} useFlexGap sx={{alignItems: "center", flexShrink: 0, marginLeft: "auto"}}>

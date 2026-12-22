@@ -1,9 +1,4 @@
 import React from "react";
-import Paper from "@mui/material/Paper";
-import TextField from "@mui/material/TextField";
-import InputAdornment from "@mui/material/InputAdornment";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Switch from "@mui/material/Switch";
 import Grid from "@mui/material/Grid";
 import Stack from "@mui/material/Stack";
 import SunnyIcon from "@mui/icons-material/Sunny";
@@ -11,38 +6,30 @@ import BatteryStdIcon from "@mui/icons-material/BatteryStd";
 import {useTranslation} from "react-i18next";
 import {SolarSystemType} from "../../api/SolarSystemAPI";
 import SectionHeading from "./SectionHeading";
-import {SystemFormTabProps, isBatteryType, parseFloatFromInput} from "./types";
+import FormSection from "./FormSection";
+import NumberField from "./NumberField";
+import FormSwitch from "./FormSwitch";
+import {SystemFormTabProps, isBatteryType} from "./types";
 
 export default function HardwareTab({values, update}: SystemFormTabProps) {
 
   const {t} = useTranslation()
   const {systemType} = values
 
-  return <Paper elevation={3} style={{padding: "20px", marginTop: "20px", backgroundColor: "#f9f9f9"}}>
+  return <FormSection>
     <Stack spacing={3}>
       {systemType != SolarSystemType.VERY_SIMPLE && <div>
         <SectionHeading icon={<SunnyIcon/>}>{t("views.create_system.panels")}</SectionHeading>
         <Grid container spacing={2} sx={{mt: 1}}>
           <Grid size={{xs: 12, sm: 6, md: 4}}>
-            <TextField fullWidth type={"number"} label={t("views.create_system.max_solar_voltage")}
-                       variant="outlined" placeholder="45"
-                       value={values.maxSolarVoltage ? values.maxSolarVoltage : ""}
-                       onChange={(event) => {
-                         update({maxSolarVoltage: parseFloatFromInput(event.target.value)})
-                       }}/>
+            <NumberField label={t("views.create_system.max_solar_voltage")} placeholder="45"
+                         value={values.maxSolarVoltage}
+                         onChange={(v) => update({maxSolarVoltage: v})}/>
           </Grid>
           <Grid size={{xs: 12, sm: 6, md: 4}}>
-            <TextField fullWidth type={"number"} label={t("views.create_system.max_installed_solar_power")}
-                       variant="outlined" placeholder="5000"
-                       value={values.maxInstalledSolarPower ? values.maxInstalledSolarPower : ""}
-                       onChange={(event) => {
-                         update({maxInstalledSolarPower: parseFloatFromInput(event.target.value)})
-                       }}
-                       slotProps={{
-                         input: {
-                           endAdornment: <InputAdornment position="end">W</InputAdornment>
-                         }
-                       }}/>
+            <NumberField label={t("views.create_system.max_installed_solar_power")} placeholder="5000" adornment="W"
+                         value={values.maxInstalledSolarPower}
+                         onChange={(v) => update({maxInstalledSolarPower: v})}/>
           </Grid>
         </Grid>
       </div>}
@@ -51,29 +38,14 @@ export default function HardwareTab({values, update}: SystemFormTabProps) {
         <SectionHeading icon={<BatteryStdIcon/>}>{t("views.create_system.battery")}</SectionHeading>
         <Grid container spacing={2} sx={{mt: 1}}>
           <Grid size={{xs: 12, sm: 6, md: 4}}>
-            <TextField fullWidth label={t("system_common.battery_voltage")} variant="outlined"
-                       placeholder="12" type={"number"} value={values.batteryVoltage ? values.batteryVoltage : ""}
-                       onChange={(event) => {
-                         update({batteryVoltage: parseFloatFromInput(event.target.value)})
-                       }}/>
+            <NumberField label={t("system_common.battery_voltage")} placeholder="12"
+                         value={values.batteryVoltage}
+                         onChange={(v) => update({batteryVoltage: v})}/>
           </Grid>
           <Grid size={{xs: 12, sm: 6, md: 4}}>
-            <TextField
-              fullWidth
-              label={t("views.create_system.battery_capacity")}
-              variant="outlined"
-              placeholder="10"
-              type={"number"}
-              value={values.batteryCapacity ? values.batteryCapacity : ""}
-              onChange={(event) => {
-                update({batteryCapacity: parseFloatFromInput(event.target.value)})
-              }}
-              slotProps={{
-                input: {
-                  endAdornment: <InputAdornment position="end">kWh</InputAdornment>
-                }
-              }}
-            />
+            <NumberField label={t("views.create_system.battery_capacity")} placeholder="10" adornment="kWh"
+                         value={values.batteryCapacity}
+                         onChange={(v) => update({batteryCapacity: v})}/>
           </Grid>
         </Grid>
       </div>}
@@ -82,29 +54,16 @@ export default function HardwareTab({values, update}: SystemFormTabProps) {
         <SectionHeading>{t("views.create_system.more")}</SectionHeading>
         <Grid container spacing={2} sx={{mt: 1}}>
           <Grid size={{xs: 12, sm: 6, md: 4}}>
-            <FormControlLabel
-              control={<Switch checked={values.hasTemperature} onChange={() => {
-                update({hasTemperature: !values.hasTemperature})
-              }}/>}
-              label={t("views.create_system.temperature")}
-            />
+            <FormSwitch label={t("views.create_system.temperature")} checked={values.hasTemperature}
+                        onChange={(v) => update({hasTemperature: v})}/>
           </Grid>
           <Grid size={{xs: 12, sm: 6, md: 4}}>
-            <TextField fullWidth type={"number"}
-                       label={t("views.create_system.max_inverter_output_power")}
-                       variant="outlined" placeholder="5000"
-                       value={values.maxInverterOutputPower ? values.maxInverterOutputPower : ""}
-                       onChange={(event) => {
-                         update({maxInverterOutputPower: parseFloatFromInput(event.target.value)})
-                       }}
-                       slotProps={{
-                         input: {
-                           endAdornment: <InputAdornment position="end">W</InputAdornment>
-                         }
-                       }}/>
+            <NumberField label={t("views.create_system.max_inverter_output_power")} placeholder="5000" adornment="W"
+                         value={values.maxInverterOutputPower}
+                         onChange={(v) => update({maxInverterOutputPower: v})}/>
           </Grid>
         </Grid>
       </div>
     </Stack>
-  </Paper>
+  </FormSection>
 }

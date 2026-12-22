@@ -1,14 +1,13 @@
-import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
-import AddIcon from "@mui/icons-material/Add";
 import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
 import SectionHeading from "./SystemForm/SectionHeading";
+import AddEntryRow from "./AddEntryRow";
 
 interface GraphFilterListProps{
   filters: string[],
@@ -33,7 +32,14 @@ export default function GraphFilterList({filters, onAdd, onDelete, loading, avai
     </Stack> : null}
 
     <SectionHeading>{t("views.create_system.graph_filters_add")}</SectionHeading>
-    <Stack direction="row" spacing={2} useFlexGap sx={{flexWrap: "wrap", alignItems: "center", rowGap: "8px"}}>
+    <AddEntryRow
+      disabled={!selectedFilter || loading}
+      onAdd={() => {
+        onAdd(selectedFilter);
+        setSelectedFilter("");
+      }}
+      label={t("views.create_system.graph_filters_add_button")}
+    >
       <FormControl style={{minWidth: "250px"}}>
         <InputLabel>{t("views.create_system.graph_filters_filter_name")}</InputLabel>
         <Select
@@ -49,17 +55,6 @@ export default function GraphFilterList({filters, onAdd, onDelete, loading, avai
           ))}
         </Select>
       </FormControl>
-      <Button
-        disabled={!selectedFilter || loading}
-        variant="outlined"
-        startIcon={<AddIcon/>}
-        onClick={() => {
-          onAdd(selectedFilter);
-          setSelectedFilter("");
-        }}
-      >
-        {t("views.create_system.graph_filters_add_button")}
-      </Button>
-    </Stack>
+    </AddEntryRow>
   </Stack>
 }

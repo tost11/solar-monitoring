@@ -2,6 +2,8 @@ import {BooleanStatus, setBooleanStatus} from "../api/SolarSystemAPI";
 import Switch from "@mui/material/Switch";
 import IconButton from "@mui/material/IconButton";
 import DeleteIcon from "@mui/icons-material/Delete";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Stack from "@mui/material/Stack";
 import React from "react";
 
 interface SetStatusListProps{
@@ -34,19 +36,17 @@ export default function SetStatusList({booleanStatus,setLoading,loading,internal
     })
   }
 
-  return <div>
-    {booleanStatus.length > 0 && <div style={{display: "flex",flexDirection: horizontal?"row":"column",flexWrap: horizontal?"wrap":undefined}}>
-      {booleanStatus.map((v,i)=><div key={i}>
-        <div style={{marginLeft: "10px",marginRight: "10px"}}>
-          <Switch disabled={loading} checked={v.value} onChange={() => updateStatus(systemId,v,!v.value)}/>
-          {v.name}
-          {internalDeleteBooleanStatus &&
-            <IconButton disabled={loading} onClick={()=>internalDeleteBooleanStatus(systemId,v)}><DeleteIcon/></IconButton>
-          }
-        </div>
-      </div>)}
-    </div>
-    }
-
-  </div>
+  return <Stack direction={horizontal ? "row" : "column"} spacing={1} useFlexGap sx={horizontal ? {flexWrap: "wrap"} : undefined}>
+    {booleanStatus.map((v) =>
+      <Stack key={v.name} direction="row" spacing={0} sx={{alignItems: "center"}}>
+        <FormControlLabel
+          control={<Switch disabled={loading} checked={v.value} onChange={() => updateStatus(systemId,v,!v.value)}/>}
+          label={v.name}
+        />
+        {internalDeleteBooleanStatus &&
+          <IconButton disabled={loading} onClick={()=>internalDeleteBooleanStatus(systemId,v)}><DeleteIcon/></IconButton>
+        }
+      </Stack>
+    )}
+  </Stack>
 }

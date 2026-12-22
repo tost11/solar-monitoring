@@ -1,9 +1,8 @@
 import TextField from "@mui/material/TextField";
 import Autocomplete from "@mui/material/Autocomplete";
-import Stack from "@mui/material/Stack";
 import InputAdornment from "@mui/material/InputAdornment";
 import SearchIcon from "@mui/icons-material/Search";
-import React, {useState, type ChangeEvent} from "react";
+import React, {useRef, useState, type ChangeEvent} from "react";
 import {useTranslation} from "react-i18next";
 import {findUsers, GenericDataDTO} from "../api/UserAPIFunctions";
 
@@ -15,13 +14,13 @@ export default function SearchUser({setUser}: SearchUserProps) {
   const {t} = useTranslation()
   const [userList, setUserList] = useState<GenericDataDTO[]>([])
   const [selected, setSelected] = useState<GenericDataDTO | null>(null);
-  const [timer,setTimer] = useState<NodeJS.Timeout|null>(null);
+  const timerRef = useRef<NodeJS.Timeout|null>(null);
 
   const setNewTimer = (v:()=>void)=>{
-    if(timer){
-      clearTimeout(timer);
+    if(timerRef.current){
+      clearTimeout(timerRef.current);
     }
-    setTimer(setTimeout(v,400))
+    timerRef.current = setTimeout(v,400)
   }
 
   const searchInputChanged = (event: ChangeEvent<HTMLTextAreaElement | HTMLInputElement>)=>{
@@ -36,53 +35,44 @@ export default function SearchUser({setUser}: SearchUserProps) {
     })
   }
 
-  const userSelected = (event: React.SyntheticEvent, _newValue: unknown)=>{
-    const textContent = (event.target as Node).textContent;
-
-    if(textContent === ""){
-      setUserList([])
+  const userSelected = (_event: React.SyntheticEvent, newValue: GenericDataDTO | string | null)=>{
+    if(newValue == null || newValue === ""){
+      setSelected(null)
       setUser(null)
       return
     }
-
-    let obj = userList.find((v)=>v.name === textContent);
-    if(!obj){
-      return;
+    if(typeof newValue !== "string"){
+      setSelected(newValue)
+      setUser(newValue)
     }
-
-    setSelected(obj)
-    setUser(obj)
   }
 
-  ///TODO refactor that userAre can Add if you press enter.
   return (
-    <Stack spacing={2} sx={{width: 300}}>
-      <Autocomplete
-        value={selected}
-        options={userList}
-        onChange={userSelected}
-        getOptionLabel={(option)=>option.name}
-        selectOnFocus
-        clearOnBlur
-        handleHomeEndKeys
-        sx={{width: 300}}
-        freeSolo
-        renderInput={(params) => (
-          <TextField {...params} onChange={searchInputChanged}
-            placeholder={t("common.search_user")}
-            slotProps={{
-              ...params.slotProps,
-              input: {
-                ...params.slotProps.input,
-                startAdornment: (
-                  <>
-                    <InputAdornment position="start"><SearchIcon fontSize="small"/></InputAdornment>
-                    {params.slotProps.input.startAdornment}
-                  </>
-                )
-              }
-            }}/>
-        )}/>
-    </Stack>
+    <Autocomplete<GenericDataDTO, false, false, true>
+      value={selected}
+      options={userList}
+      onChange={userSelected}
+      getOptionLabel={(option)=>typeof option === "string" ? option : option.name}
+      selectOnFocus
+      clearOnBlur
+      handleHomeEndKeys
+      sx={{width: 300}}
+      freeSolo
+      renderInput={(params) => (
+        <TextField {...params} onChange={searchInputChanged}
+          placeholder={t("common.search_user")}
+          slotProps={{
+            ...params.slotProps,
+            input: {
+              ...params.slotProps.input,
+              startAdornment: (
+                <>
+                  <InputAdornment position="start"><SearchIcon fontSize="small"/></InputAdornment>
+                  {params.slotProps.input.startAdornment}
+                </>
+              )
+            }
+          }}/>
+      )}/>
   );
 }

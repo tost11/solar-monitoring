@@ -1,5 +1,5 @@
 import React, {useState} from "react";
-import Paper from "@mui/material/Paper";
+import FormSection from "./FormSection";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
@@ -40,7 +40,7 @@ export default function TagsTab({systemId, initialTags}: TagsTabProps) {
     })
   }
 
-  return <Paper elevation={3} style={{padding: "20px", marginTop: "20px", backgroundColor: "#f9f9f9"}}>
+  return <FormSection>
     <TagModal
       addTag={addTagToSystem}
       open={tagModalOpen}
@@ -55,5 +55,5 @@ export default function TagsTab({systemId, initialTags}: TagsTabProps) {
         {t("views.edit_system.tag_add")}
       </Button>
     </Stack>
-  </Paper>
+  </FormSection>
 }

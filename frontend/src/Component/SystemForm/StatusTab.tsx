@@ -1,15 +1,14 @@
 import React, {useState} from "react";
-import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
-import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
-import AddIcon from "@mui/icons-material/Add";
 import {useTranslation} from "react-i18next";
 import {BooleanStatus, addBooleanStatus, deleteBooleanStatus} from "../../api/SolarSystemAPI";
 import SetStatusList from "../SetStatusList";
+import AddEntryRow from "../AddEntryRow";
 import SectionHeading from "./SectionHeading";
+import FormSection from "./FormSection";
 
 interface StatusTabProps {
   systemId: string
@@ -48,7 +47,7 @@ export default function StatusTab({systemId, initialStatuses}: StatusTabProps) {
     })
   }
 
-  return <Paper elevation={3} style={{padding: "20px", marginTop: "20px", backgroundColor: "#f9f9f9"}}>
+  return <FormSection>
     <Stack spacing={3}>
       <Stack spacing={1}>
         <SectionHeading>{t("views.edit_system.status_existing")}</SectionHeading>
@@ -68,7 +67,16 @@ export default function StatusTab({systemId, initialStatuses}: StatusTabProps) {
 
       <Stack spacing={2}>
         <SectionHeading>{t("views.edit_system.status_add_header")}</SectionHeading>
-        <Stack direction="row" spacing={2} useFlexGap sx={{flexWrap: "wrap", alignItems: "center", rowGap: "8px"}}>
+        <AddEntryRow
+          disabled={newStatusName.length === 0 || loading}
+          onAdd={() => {
+            setLoading(true)
+            addBooleanStatus(systemId, newStatusName).then(addToBooleanStatus).catch(() => {
+              setLoading(false)
+            })
+          }}
+          label={t("views.edit_system.status_add")}
+        >
           <TextField
             style={{width: "250px"}}
             size="small"
@@ -77,21 +85,8 @@ export default function StatusTab({systemId, initialStatuses}: StatusTabProps) {
             value={newStatusName}
             onChange={event => setNewStatusName(event.target.value)}
           />
-          <Button
-            disabled={newStatusName == undefined || newStatusName.length == 0 || loading}
-            variant="outlined"
-            startIcon={<AddIcon/>}
-            onClick={() => {
-              setLoading(true)
-              addBooleanStatus(systemId, newStatusName).then(addToBooleanStatus).catch(() => {
-                setLoading(false)
-              })
-            }}
-          >
-            {t("views.edit_system.status_add")}
-          </Button>
-        </Stack>
+        </AddEntryRow>
       </Stack>
     </Stack>
-  </Paper>
+  </FormSection>
 }

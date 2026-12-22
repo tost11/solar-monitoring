@@ -1,5 +1,5 @@
 import React from "react";
-import Paper from "@mui/material/Paper";
+import FormSection from "./FormSection";
 import Stack from "@mui/material/Stack";
 import {useTranslation} from "react-i18next";
 import {SolarSystemType} from "../../api/SolarSystemAPI";
@@ -11,7 +11,7 @@ export default function DevicesTab({values, update}: SystemFormTabProps) {
   const {t} = useTranslation()
   const {systemType} = values
 
-  return <Paper elevation={3} style={{padding: "20px", marginTop: "20px", backgroundColor: "#f9f9f9"}}>
+  return <FormSection>
     <Stack spacing={3}>
       <NamingsManager setNamings={(v) => update({namingsDevices: v})} namings={values.namingsDevices} doubleId={false} label={t("common.devices")}/>
 
@@ -33,5 +33,5 @@ export default function DevicesTab({values, update}: SystemFormTabProps) {
         <NamingsManager setNamings={(v) => update({namingsGrids: v})} namings={values.namingsGrids} doubleId label={t("common.grids")}/>
       }
     </Stack>
-  </Paper>
+  </FormSection>
 }

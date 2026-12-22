@@ -4,6 +4,7 @@ import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import Modal from "@mui/material/Modal";
 import {apiGetAvailableTags, TagDTO} from "../api/UserAPIFunctions";
+import {getContrastText} from "./utils/ColorUtils";
 import {useTranslation} from "react-i18next";
 
 
@@ -49,6 +50,7 @@ export default function TagModal({addTag,onClose,open,currentTags}: TagModalProp
               display: "flex",
               flexWrap: "wrap",
               backgroundColor: tag.color,
+              color: getContrastText(tag.color),
               padding: "10px 15px",
               borderRadius: "20px",
               textTransform: "none",
