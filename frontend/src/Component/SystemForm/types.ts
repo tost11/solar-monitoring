@@ -105,23 +105,3 @@ export function createFormState(data?: EditSolarSystemDTO): SystemFormState {
 export function isBatteryType(type: SolarSystemType) {
   return type == SolarSystemType.SELFMADE || type == SolarSystemType.GRID_BATTERY;
 }
-
-export function parseFloatFromInput(input: string) {
-  if (input != "") {
-    let ret = parseFloat(input);
-    if (!isNaN(ret)) {
-      return ret;
-    }
-  }
-  return undefined;
-}
-
-export function parseIntFromInput(input: string) {
-  if (input != "") {
-    let ret = parseInt(input)
-    if (!isNaN(ret)) {
-      return ret;
-    }
-  }
-  return undefined;
-}

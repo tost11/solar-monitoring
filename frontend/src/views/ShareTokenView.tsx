@@ -41,7 +41,7 @@ export default function ShareTokenView() {
       <Card sx={{maxWidth: 480, width: "100%"}}>
         <CardContent>
           {status === "loading" && (
-            <div style={{display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", py: "16px"}}>
+            <div style={{display: "flex", flexDirection: "column", alignItems: "center", gap: "16px", paddingTop: "16px", paddingBottom: "16px"}}>
               <Typography variant="h5" align="center" sx={{mb: 0}}>
                 {t("views.share_link.title")}
               </Typography>
@@ -53,7 +53,7 @@ export default function ShareTokenView() {
           )}
 
           {status === "success" && (
-            <div style={{display: "flex", flexDirection: "column", alignItems: "center", gap: "20px", py: "16px"}}>
+            <div style={{display: "flex", flexDirection: "column", alignItems: "center", gap: "20px", paddingTop: "16px", paddingBottom: "16px"}}>
               <Typography variant="h5" align="center" sx={{mb: 0}}>
                 {t("views.share_link.title")}
               </Typography>
@@ -82,7 +82,7 @@ export default function ShareTokenView() {
           )}
 
           {status === "error" && (
-            <div style={{display: "flex", flexDirection: "column", alignItems: "center", gap: "20px", py: "16px"}}>
+            <div style={{display: "flex", flexDirection: "column", alignItems: "center", gap: "20px", paddingTop: "16px", paddingBottom: "16px"}}>
               <Typography variant="h5" align="center" sx={{mb: 0}}>
                 {t("views.share_link.error_title")}
               </Typography>

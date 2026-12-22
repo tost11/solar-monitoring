@@ -37,7 +37,7 @@ export function generateTimeDuration(duration:string,date:Moment){
   }
 }
 
-export default function TimeAndDateSelector({timezone,onChange,timeRanges,_minDate,timeRange,onlyDate}:TimeAndDateSelectorProps) {
+export default function TimeAndDateSelector({timezone,onChange,timeRanges,timeRange,onlyDate}:TimeAndDateSelectorProps) {
 
   const { t } = useTranslation()
 

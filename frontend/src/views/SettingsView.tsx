@@ -18,7 +18,7 @@ export default function SettingsView() {
   const [response, ] = useState(false)
   const [userList, setUserList] = useState<UserDTO[]>([])
   const [searchName,setSearchName] = useState<string>("")
-  const [timer,setTimer] = useState<number|null>(null);
+  const [timer,setTimer] = useState<ReturnType<typeof setTimeout>|null>(null);
   const [config,setConfig] = useState<ConfigDTO>();
 
   const loadTable = () => {
@@ -77,7 +77,7 @@ export default function SettingsView() {
     <h2>{t("views.settings.user_config")}</h2>
 
     {response && <Alert severity={"success"}>
-      {selectUser}
+      {selectUser?.name}
     </Alert>}
     <TextField className={"Input"} type="text" name="UserName" value={searchName}
                placeholder="Search for User" onChange={(event) => onSearchNameChange(event.target.value as string)}/>

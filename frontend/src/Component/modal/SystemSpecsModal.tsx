@@ -79,42 +79,42 @@ export default function SystemSpecsModal({
       </DialogTitle>
       <DialogContent>
         {systemType && (
-          <Typography paragraph>
+          <Typography gutterBottom>
             <strong>{t("components.system_specs_modal.system_type")}:</strong> {t(getSystemTypeTranslationKey(systemType))}
           </Typography>
         )}
         {buildingDate && moment(buildingDate).isValid() && (
-          <Typography paragraph>
+          <Typography gutterBottom>
             <strong>{t("common.building_date")}:</strong> {moment(buildingDate).format('YYYY-MM-DD')}
           </Typography>
         )}
         {creationDate && moment(creationDate).isValid() && (
-          <Typography paragraph>
+          <Typography gutterBottom>
             <strong>{t("components.system_specs_modal.system_age")}:</strong> {calculateAge(moment(creationDate))}
           </Typography>
         )}
         {maxInstalledSolarPower && (
-          <Typography paragraph>
+          <Typography gutterBottom>
             <strong>{t("components.system_specs_modal.max_installed_solar_power")}:</strong> {formatDefaultValueWithUnit(maxInstalledSolarPower, "W", 0, true)}
           </Typography>
         )}
         {maxInverterOutputPower && (
-          <Typography paragraph>
+          <Typography gutterBottom>
             <strong>{t("components.system_specs_modal.max_inverter_output_power")}:</strong> {formatDefaultValueWithUnit(maxInverterOutputPower, "W", 0, true)}
           </Typography>
         )}
         {batteryCapacity && (
-          <Typography paragraph>
+          <Typography gutterBottom>
             <strong>{t("components.system_specs_modal.battery_capacity")}:</strong> {formatDefaultValueWithUnit(batteryCapacity * 1000, "Wh")}
           </Typography>
         )}
         {electricityPrice && (
-          <Typography paragraph>
+          <Typography gutterBottom>
             <strong>{t("views.create_system.electricity_price")}:</strong> {electricityPrice.toFixed(4)} €/kWh
           </Typography>
         )}
         {electricityPriceFeedIn && (
-          <Typography paragraph>
+          <Typography gutterBottom>
             <strong>{t("views.create_system.electricity_price_feed_in")}:</strong> {electricityPriceFeedIn.toFixed(4)} €/kWh
           </Typography>
         )}

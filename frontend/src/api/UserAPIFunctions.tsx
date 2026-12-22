@@ -1,6 +1,6 @@
 import {doRequest, doRequestNoBody} from "./APIFunktions"
 import {Login} from "../context/UserContext";
-import moment from "moment";
+import {Moment} from "moment";
 
 export interface LoginDTO{
   name:string;
@@ -12,7 +12,7 @@ export interface NotificationDTO{
   value: string,
   type: string,
   solarSystemName: string,
-  SolarSystemType: string
+  solarSystemType: string
 }
 
 export interface UpdateNotificationDTO{
@@ -46,7 +46,7 @@ export interface UserAdminDTO{
   admin:boolean,
   deleted:boolean,
   mail?: string,
-  creationDate: moment;
+  creationDate?: Moment;
 }
 
 export interface UpdateUserDTO{
@@ -70,7 +70,7 @@ export interface AdminTagDTO{
   name:string,
   color:string,
   locked: boolean,
-  viewOnStart: boolean,
+  showOnStartPage: boolean,
   showStartPageAggregation: boolean
 }
 
@@ -128,15 +128,15 @@ export function apiGetTags():Promise<AdminTagDTO[]>{
   return doRequest(window.location.origin+"/api/tags", "GET")
 }
 
-export function apiCreateTag(body:TagDTO):Promise<AdminTagDTO>{
+export function apiCreateTag(body: Omit<TagDTO, "id"> & {id?: string}):Promise<AdminTagDTO>{
   return doRequest(window.location.origin+"/api/tags", "POST",body)
 }
 
-export function apiAddTagToSystem(systemId,tagId):Promise<void>{
+export function apiAddTagToSystem(systemId: string, tagId: string):Promise<void>{
   return doRequestNoBody(window.location.origin+"/api/system/tag?systemId="+systemId+"&tagId="+tagId, "POST")
 }
 
-export function apiRemoveTagFromSystem(systemId,tagId):Promise<void>{
+export function apiRemoveTagFromSystem(systemId: string, tagId: string):Promise<void>{
   return doRequestNoBody(window.location.origin+"/api/system/tag?systemId="+systemId+"&tagId="+tagId, "DELETE")
 }
 

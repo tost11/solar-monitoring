@@ -55,7 +55,7 @@ export default function CombinedProductionGraph({ curve }: CombinedProductionGra
           width={55}
         />
         <Tooltip
-          formatter={(value: number) => [formatDefaultValueWithUnit(value, "W"), "Production"]}
+          formatter={(value) => [formatDefaultValueWithUnit(Number(value ?? 0), "W"), "Production"]}
           labelFormatter={(label) => `Time: ${label}`}
         />
         <Area

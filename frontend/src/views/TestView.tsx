@@ -33,7 +33,7 @@ export default function TestView() {
     />
 
     <LineGraph
-      graphData={{data:[]}}
+      graphData={{data:[], totalData: {}}}
       timeRange={timeRange.time}
       timezone={timeZone}
       labels={["test"]}

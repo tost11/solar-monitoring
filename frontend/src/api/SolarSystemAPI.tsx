@@ -1,5 +1,5 @@
 import {doRequest, doRequestNoBody} from "./APIFunktions"
-import moment from "moment";
+import {Moment} from "moment";
 import {TagDTO} from "./UserAPIFunctions";
 
 export enum SolarSystemType {
@@ -72,8 +72,8 @@ export interface SolarSystemDTO{
   name: string,
   shortener: string,
   description?: string,
-  buildingDate?:moment,
-  creationDate:moment,
+  buildingDate?: Moment,
+  creationDate: Moment,
   type: SolarSystemType,
   id: string,
   electricityPrice?:number,

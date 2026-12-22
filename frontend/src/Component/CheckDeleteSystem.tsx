@@ -9,7 +9,7 @@ import {useTranslation} from "react-i18next";
 interface CheckDeleteSystemProps {
   onClose:()=>void;
   open:boolean;
-  systemId:number
+  systemId:string
 }
 
 export default function CheckDeleteSystem({onClose,open,systemId}:CheckDeleteSystemProps){

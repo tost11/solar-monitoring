@@ -23,7 +23,7 @@ interface RegisterProps {
   open: boolean;
 }
 
-export default function RegistrationView({_setLogin, onClose, open}: RegisterProps) {
+export default function RegistrationView({onClose, open}: RegisterProps) {
 
   const { t } = useTranslation()
 
@@ -53,11 +53,11 @@ export default function RegistrationView({_setLogin, onClose, open}: RegisterPro
 
   const closeModal = () => {
     onClose()
-    setName(null)
-    setConfirmPassword(null)
-    setPassword(null)
+    setName(undefined)
+    setConfirmPassword(undefined)
+    setPassword(undefined)
     setShowPassword(false)
-    setMail(null)
+    setMail(undefined)
     setCaptchaText("")
     setAcceptedPrivacyPolicies(false)
   }

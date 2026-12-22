@@ -13,7 +13,7 @@ import AddEntryRow from "../AddEntryRow";
 import ConfirmModal from "../modal/ConfirmModal";
 import SectionHeading from "./SectionHeading";
 import FormSection from "./FormSection";
-import NumberField from "./NumberField";
+import NumberField from "../NumberField";
 import FormSwitch from "./FormSwitch";
 import {SystemFormTabProps, AVAILABLE_GRAPH_FILTERS} from "./types";
 import {FILTER_PRESETS, FilterPreset} from "./filterPresets";

@@ -21,7 +21,7 @@ export interface BarGraphProps{
   negativeColours?: string[]
 }
 
-export default function DayBarGraph({valueNameOverrides,colors,timezone,timeRange,graphData,labels,unit,multFactor,_negativeColours}:BarGraphProps) {
+export default function DayBarGraph({valueNameOverrides,colors,timezone,timeRange,graphData,labels,unit,multFactor}:BarGraphProps) {
 
   const getValueNameOverrides = (key:string)=>{
     if(!valueNameOverrides){

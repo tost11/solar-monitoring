@@ -1,7 +1,26 @@
 import React from "react";
 import TextField from "@mui/material/TextField";
 import InputAdornment from "@mui/material/InputAdornment";
-import {parseFloatFromInput, parseIntFromInput} from "./types";
+
+function parseFloatFromInput(input: string) {
+  if (input != "") {
+    let ret = parseFloat(input);
+    if (!isNaN(ret)) {
+      return ret;
+    }
+  }
+  return undefined;
+}
+
+function parseIntFromInput(input: string) {
+  if (input != "") {
+    let ret = parseInt(input)
+    if (!isNaN(ret)) {
+      return ret;
+    }
+  }
+  return undefined;
+}
 
 interface NumberFieldProps {
   label: string

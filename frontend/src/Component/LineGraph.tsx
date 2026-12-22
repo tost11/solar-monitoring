@@ -17,7 +17,7 @@ import {GraphDataObject, GraphDataSample} from "../api/GraphAPI";
 
 export interface GraphProps{
   labels: string[]
-  defaultDurations?: [number|undefined]
+  defaultDurations?: (number|undefined)[]
   defaultDuration?: number
   graphData:GraphDataObject
   timeRange: TimeAndDuration

@@ -85,7 +85,7 @@ export default function SystemAccordion({key,style,system,isInCompareList,setInC
               {login && <span title={getSourceDisplay().label}>{getSourceDisplay().icon}</span>}
             </div>
             {system.currentValues ? <>
-                <div style={{color:system.currentValues.inputWatt > 0 ? "green":"DarkOrange"}}>{t("common.online")}</div>
+                <div style={{color:(system.currentValues.inputWatt ?? 0) > 0 ? "green":"DarkOrange"}}>{t("common.online")}</div>
                 {!(system.currentValues.inputWatt == undefined) && <div>{formatDefaultValueWithUnit(system.currentValues.inputWatt,"W",0)}</div>}
                 {batteryValue != undefined && <div>{batteryValue}</div>}
               </>:
@@ -172,7 +172,7 @@ export default function SystemAccordion({key,style,system,isInCompareList,setInC
         </div>
         {system.tags && system.tags.length > 0 && (
           <div style={{flex:"1 1 auto",display:"flex",flexDirection:"column",alignItems:"flex-start",justifyContent:"flex-start"}}>
-            <Typography variant="caption" color="textSecondary" display="block" style={{marginBottom:"6px"}}>
+            <Typography variant="caption" color="textSecondary" sx={{display: "block"}} style={{marginBottom:"6px"}}>
               {t("common.tags")}
             </Typography>
             <div style={{display:"flex",gap:"8px",flexWrap:"wrap",justifyContent:"flex-start"}}>
@@ -191,7 +191,7 @@ export default function SystemAccordion({key,style,system,isInCompareList,setInC
         )}
         {system.productionCurve && (
           <div style={{flex:"0 1 auto"}}>
-            <Typography variant="caption" color="textSecondary" display="block" style={{marginBottom:"4px"}}>
+            <Typography variant="caption" color="textSecondary" sx={{display: "block"}} style={{marginBottom:"4px"}}>
               {t("views.systems_list.production_curve")}
             </Typography>
             <ProductionSparkline productionCurve={system.productionCurve} width={280} height={70}/>

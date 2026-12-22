@@ -67,7 +67,7 @@ export default function SystemCompareView() {
       console.error(e)
       return false;
     }
-    refGraphData.current = {data: r.data}
+    refGraphData.current = {data: r.data, totalData: r.totalData}
     setGraphData(refGraphData.current)
     return true;
   }
@@ -160,7 +160,7 @@ export default function SystemCompareView() {
       newData.push(d)
     })
 
-    refGraphData.current = {data: newData}
+    refGraphData.current = {data: newData, totalData: res.totalData}
     setGraphData(refGraphData.current)
     return true;
   }

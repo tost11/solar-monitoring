@@ -4,6 +4,8 @@ import {
   apiCreateNotification,
   apiDeleteNotification,
   getUser,
+  NotificationDTO,
+  UserAccessSystemDTO,
   UserDTO
 } from "../api/UserAPIFunctions";
 import Button from "@mui/material/Button";
@@ -47,10 +49,10 @@ export default function UserView({setLogin}:LogoutProps) {
       })
   }, [])
 
-  const NotificationList = (list)=>{
-    return <>{list?.length > 0 ? <div className={"flexColumnGap"}>
+  const NotificationList = (list: NotificationDTO[] | undefined)=>{
+    return <>{(list?.length ?? 0) > 0 ? <div className={"flexColumnGap"}>
       <h4>Create new Notification</h4>
-      {list.map((not, i) => <div key={i} style={{
+      {list?.map((not, i) => <div key={i} style={{
         padding: "10px",
         borderRadius: "5px",
         margin: "auto",
@@ -66,7 +68,10 @@ export default function UserView({setLogin}:LogoutProps) {
     </div> : <></>}</>
   }
 
-  const createNewNotification = (list)=>{
+  const createNewNotification = (list: UserAccessSystemDTO[] | undefined)=>{
+    if (!list) {
+      return;
+    }
     setOnCreation(true);
     apiCreateNotification({
       id:list[selectedSystem].id,
@@ -95,7 +100,7 @@ export default function UserView({setLogin}:LogoutProps) {
     })
   }
 
-  const PossibleNotificationSystems = (list)=>{
+  const PossibleNotificationSystems = (list: UserAccessSystemDTO[] | undefined)=>{
     return <>
       <div className="defaultFlexRow">
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>

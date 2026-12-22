@@ -405,7 +405,7 @@ export default function TokenManagement({systemId, initialTokens}: TokenManageme
                 <TableCell>
                   {token.purpose === TokenPurpose.VIEW ? levelLabel(token.viewPermission?.permission, t) : "—"}
                   {token.purpose === TokenPurpose.VIEW && (
-                    <Typography variant="caption" color="textSecondary" display="block">
+                    <Typography variant="caption" color="textSecondary" sx={{display: "block"}}>
                       {shareLinks.find(l => l.id === token.viewPermission?.linkId)?.notes || t("views.edit_system.tokens_source_link")}
                     </Typography>
                   )}
@@ -547,7 +547,7 @@ export default function TokenManagement({systemId, initialTokens}: TokenManageme
               value={shareMaxUses}
               onChange={(e) => setShareMaxUses(e.target.value)}
               type="number"
-               slotProps={{input: {min: 1}}}
+               slotProps={{htmlInput: {min: 1}}}
                helperText={t("views.edit_system.sharelinks_maxuses_hint")}
               fullWidth
             />

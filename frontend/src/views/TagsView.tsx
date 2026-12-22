@@ -13,7 +13,16 @@ interface EditTag{
   edit: boolean
 }
 
-function RenderTag({tag,onEdit}){
+interface TagFormValue{
+  id?: string
+  name: string
+  color: string
+  locked: boolean
+  showOnStartPage: boolean
+  showStartPageAggregation: boolean
+}
+
+function RenderTag({tag,onEdit}:{tag: AdminTagDTO, onEdit: () => void}){
 
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -46,7 +55,7 @@ function RenderTag({tag,onEdit}){
     </div>
 }
 
-function RenderEditTag({tag, onSave, onAbort}) {
+function RenderEditTag({tag, onSave, onAbort}:{tag: TagFormValue, onSave: (tag: TagFormValue) => void, onAbort?: () => void}) {
 
   const { t } = useTranslation();
 
@@ -88,9 +97,9 @@ export default function TagsView() {
   const { t } = useTranslation();
 
   const [tags, setTags] = useState<EditTag[]>();
-  const [newTag, setNewTag] = useState({name:"",id:undefined,color:"#00FF00",locked:false,showOnStartPage:false,showStartPageAggregation:false})
+  const [newTag, setNewTag] = useState<TagFormValue>({name:"",id:undefined,color:"#00FF00",locked:false,showOnStartPage:false,showStartPageAggregation:false})
 
-  const addTag = (tag:AdminTagDTO)=>{
+  const addTag = (tag:TagFormValue)=>{
     apiCreateTag(tag).then(res=>{
       addTagToList(res);
       setNewTag({name:"",id:undefined,color:"#00FF00",locked:false,showOnStartPage:false,showStartPageAggregation:false})
@@ -98,7 +107,7 @@ export default function TagsView() {
   }
 
   const addTagToList = (tag:AdminTagDTO)=>{
-    var newList = [...tags];
+    var newList = [...(tags ?? [])];
     for (let elem of newList) {
       if(elem.AdminTagDTO.id === tag.id){
         elem.AdminTagDTO = tag;
@@ -110,8 +119,8 @@ export default function TagsView() {
     setTags(newList);
   }
 
-  const setEditTag = (id,value)=>{
-    var newTags = [...tags];
+  const setEditTag = (id: string, value: boolean)=>{
+    var newTags = [...(tags ?? [])];
     for (let tag of newTags) {
       if(tag.AdminTagDTO.id === id){
         tag.edit = value;
@@ -123,7 +132,7 @@ export default function TagsView() {
 
   useEffect(() => {
     apiGetTags().then(res=>{
-      setTags(res.map((v) => {return {AdminTagDTO: v,edit:false,edited: true,showOnStartPage:false}}));
+      setTags(res.map((v) => {return {AdminTagDTO: v,edit:false}}));
     });
   }, []);
 

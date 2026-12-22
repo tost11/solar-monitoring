@@ -351,7 +351,7 @@ export default function TagAggregationView() {
         <Card style={{flex:"1 1 500px"}}>
         <CardContent>
           <Grid container spacing={2}>
-            <Grid xs={6} md={3}>
+            <Grid size={{xs: 6, md: 3}}>
               <Typography variant="caption" color="textSecondary">
                 {t("views.tag_aggregation.systems_online")}
               </Typography>
@@ -359,7 +359,7 @@ export default function TagAggregationView() {
                 {data.onlineSystems} / {data.totalSystems}
               </Typography>
             </Grid>
-            <Grid xs={6} md={3}>
+            <Grid size={{xs: 6, md: 3}}>
               <Typography variant="caption" color="textSecondary">
                 {t("common.total")} {t("views.tag_aggregation.day_production")}
               </Typography>
@@ -369,7 +369,7 @@ export default function TagAggregationView() {
             </Grid>
             {data.totalDayConsumedKWH !== null &&
               data.totalDayConsumedKWH !== undefined && (
-                <Grid xs={6} md={3}>
+                <Grid size={{xs: 6, md: 3}}>
                   <Typography variant="caption" color="textSecondary">
                     {t("common.total")} {t("views.tag_aggregation.day_consumption")}
                   </Typography>
@@ -381,7 +381,7 @@ export default function TagAggregationView() {
                   </Typography>
                 </Grid>
               )}
-            <Grid xs={6} md={3}>
+            <Grid size={{xs: 6, md: 3}}>
               <Typography variant="caption" color="textSecondary">
                 {t("views.tag_aggregation.current_production")}
               </Typography>
@@ -391,7 +391,7 @@ export default function TagAggregationView() {
             </Grid>
             {data.totalCurrentConsumption !== null &&
               data.totalCurrentConsumption !== undefined && (
-                <Grid xs={6} md={3}>
+                <Grid size={{xs: 6, md: 3}}>
                   <Typography variant="caption" color="textSecondary">
                     {t("views.tag_aggregation.current_consumption")}
                   </Typography>
@@ -405,7 +405,7 @@ export default function TagAggregationView() {
               )}
             {data.totalCurrentGrid !== null &&
               data.totalCurrentGrid !== undefined && (
-                <Grid xs={6} md={3}>
+                <Grid size={{xs: 6, md: 3}}>
                   <Typography variant="caption" color="textSecondary">
                     {t("views.tag_aggregation.current_grid")}
                   </Typography>
@@ -424,7 +424,7 @@ export default function TagAggregationView() {
                 </Grid>
               )}
             {data.totalBatteryRemainingKWH > 0 && (
-              <Grid xs={6} md={3}>
+              <Grid size={{xs: 6, md: 3}}>
                 <Typography variant="caption" color="textSecondary">
                   {t("views.tag_aggregation.battery_remaining")}
                 </Typography>
@@ -442,7 +442,7 @@ export default function TagAggregationView() {
         {data.combinedProductionCurve && (
           <Card style={{flex:"1 1 500px"}}>
             <CardContent>
-              <Typography variant="caption" color="textSecondary" display="block" style={{marginBottom:"4px"}}>
+              <Typography variant="caption" color="textSecondary" sx={{display: "block"}} style={{marginBottom:"4px"}}>
                 {t("views.tag_aggregation.production_curve")}
               </Typography>
               <CombinedProductionGraph curve={data.combinedProductionCurve}/>
@@ -484,7 +484,7 @@ export default function TagAggregationView() {
           rowsPerPageOptions={[5, 10, 15, 20, 25, 30]}
           renderItem={(system) => {
             const isGrayedOut =
-              paginationState.sortBy && !hasValueForSort(system, paginationState.sortBy);
+              !!(paginationState.sortBy && !hasValueForSort(system, paginationState.sortBy));
 
             return (
               <SystemContributionCard

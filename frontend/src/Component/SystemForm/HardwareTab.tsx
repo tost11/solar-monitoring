@@ -7,7 +7,7 @@ import {useTranslation} from "react-i18next";
 import {SolarSystemType} from "../../api/SolarSystemAPI";
 import SectionHeading from "./SectionHeading";
 import FormSection from "./FormSection";
-import NumberField from "./NumberField";
+import NumberField from "../NumberField";
 import FormSwitch from "./FormSwitch";
 import {SystemFormTabProps, isBatteryType} from "./types";
 

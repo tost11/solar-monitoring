@@ -64,6 +64,10 @@ export default function PasswordResetPage() {
   const handleSubmit = () => {
     setError('');
 
+    if (!token) {
+      return;
+    }
+
     if (validationError) {
       setError(validationError);
       return;

@@ -41,8 +41,8 @@ export default function NamingsModal({open, title, doubleId, id1, id2, name, onI
     <DialogTitle id="namings-modal-title">{title}</DialogTitle>
     <DialogContent>
       <Stack direction="row" spacing={2} useFlexGap sx={{flexWrap: "wrap", alignItems: "center", pt: 1, rowGap: "8px"}}>
-        <TextField size="small" style={{width: "120px"}} label={doubleId ? t("common.device-sub")+" Id":"Id"} variant="outlined" inputProps={{inputMode: "numeric"}} value={id1} onChange={e=>onIdChange(sanitizeId(e.target.value),false)}/>
-        {doubleId && <TextField size="small" style={{width: "120px"}} label="Id" variant="outlined" inputProps={{inputMode: "numeric"}} value={id2} onChange={e=>onIdChange(sanitizeId(e.target.value),true)}/>}
+        <TextField size="small" style={{width: "120px"}} label={doubleId ? t("common.device-sub")+" Id":"Id"} variant="outlined" slotProps={{htmlInput: {inputMode: "numeric"}}} value={id1} onChange={e=>onIdChange(sanitizeId(e.target.value),false)}/>
+        {doubleId && <TextField size="small" style={{width: "120px"}} label="Id" variant="outlined" slotProps={{htmlInput: {inputMode: "numeric"}}} value={id2} onChange={e=>onIdChange(sanitizeId(e.target.value),true)}/>}
         <TextField size="small" style={{width: "200px"}} label={t("common.name")} variant="outlined" value={name} onChange={e=>onNameChange(e.target.value)}/>
       </Stack>
       {isDuplicate && <Typography variant="caption" color="error">{t("common.id_already_exists")}</Typography>}

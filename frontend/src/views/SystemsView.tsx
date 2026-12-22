@@ -62,7 +62,7 @@ function RenderSearchParams({onFilterChange,initData}:RenderSearchParamsProps){
   const [open,setOpen] = useState(false)
   const [tags,setTags] = useState<TagDTO[]>(initData.tags)
   const [name, setName] = useState(initData.name)
-  const [type, setType] = useState(SolarSystemType[initData.type])
+  const [type, setType] = useState(initData.type ? SolarSystemType[initData.type] : undefined)
   const [isPublic, setIsPublic] = useState(initData.public)
   const nameTimeoutRef = useRef<ReturnType<typeof setTimeout>|undefined>(undefined)
 
@@ -174,7 +174,7 @@ function RenderSearchParams({onFilterChange,initData}:RenderSearchParamsProps){
         <div className="defaultFlex" style={{padding: "10px", paddingTop: "0px"}}>
           <div className="searchParamField">
             <span className="searchParamFieldFirst">{t("common.name")}</span>
-            <div className="searchParamFieldSecond"><TextField helperText={name?.length < 3 ? "search term to short":undefined} error={name?.length < 3} value={name || ""} onChange={(ev)=>handleNameChange(ev.target.value.length > 0 ? ev.target.value : undefined)} variant="outlined"/></div>
+            <div className="searchParamFieldSecond"><TextField helperText={(name?.length ?? 0) < 3 ? "search term to short":undefined} error={(name?.length ?? 0) < 3} value={name || ""} onChange={(ev)=>handleNameChange(ev.target.value.length > 0 ? ev.target.value : undefined)} variant="outlined"/></div>
           </div>
           <div className="searchParamField">
             <span className="searchParamFieldFirst">{t("views.systems_list.system_type")}</span>
@@ -241,7 +241,7 @@ export default function SystemsView() {
     return {
       public: sp.get("public") === "1",
       name: sp.get("name"),
-      type: SolarSystemType[sp.get("type")],
+      type: sp.get("type") ? SolarSystemType[sp.get("type") as keyof typeof SolarSystemType] : undefined,
       tags: []
     } as RenderSearchParamsPropsInitData
   }

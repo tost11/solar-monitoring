@@ -36,8 +36,8 @@ import AccessTab from "../Component/SystemForm/AccessTab";
 import SystemFormActions from "../Component/SystemForm/SystemFormActions";
 
 // Helper to convert empty strings to undefined for backend
-const nOF = (value: string | number | null | undefined): string | number | undefined => {
-  if (value === "" || value === null) return undefined;
+const nOF = <T extends string | number>(value: T | "" | null | undefined): T | undefined => {
+  if (value === "" || value === null || value === undefined) return undefined;
   return value;
 };
 
@@ -48,7 +48,7 @@ interface editSystemProps {
 interface TabEntry {
   key: string
   label: string
-  icon?: React.ReactNode
+  icon?: React.ReactElement
   content: React.ReactNode
 }
 
@@ -174,7 +174,7 @@ export default function CreateSystemView({data}: editSystemProps) {
         if (data) navigate('/dd/' + data.id)
       }}
       onUpdateStatistics={() => {
-        if (data) {
+        if (data?.id) {
           updateStatistics(data.id).then(() => {
             toast.info(t("views.create_system.statistic_update_message"))
           })
@@ -182,7 +182,7 @@ export default function CreateSystemView({data}: editSystemProps) {
       }}
     />
 
-    <DeleteSystemModal systemId={data?.id} open={deleteSystemModalOpen} onClose={() => setDeleteSystemModalOpen(false)}/>
+    <DeleteSystemModal systemId={data?.id ?? ""} open={deleteSystemModalOpen} onClose={() => setDeleteSystemModalOpen(false)}/>
 
     {/* Token Selection Modal - shown after system creation */}
     <TokenSelectionModal
