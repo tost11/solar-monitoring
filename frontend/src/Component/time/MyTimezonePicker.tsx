@@ -20,7 +20,7 @@ export default function MyTimezonePicker({value,onChange}:MyTimezonePickerProps)
         disablePortal
         options={options}
         value={value}
-        sx={{ width: 300,backgroundColor: "whitesmoke" }}
+        sx={{ width: "100%" }}
         onChange={(ev,v)=>onChange(v)}
         renderInput={(params) => <TextField {...params} label={t("common.timezone")} />}
     />

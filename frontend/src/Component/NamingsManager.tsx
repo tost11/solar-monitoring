@@ -1,69 +1,73 @@
 import Button from "@mui/material/Button";
-import TextField from "@mui/material/TextField";
+import Stack from "@mui/material/Stack";
+import AddIcon from "@mui/icons-material/Add";
 import {useState} from "react";
 import React from "react";
 import {useTranslation} from "react-i18next";
+import NamingsModal from "./modal/NamingsModal";
+import NamingEntryRow from "./NamingEntryRow";
+import SectionHeading from "./SystemForm/SectionHeading";
 
 export interface NamingsManagerProps {
   setNamings: (v:{[key: string]: string}) => void,
   namings: {[key: string]: string},
-  doubleId: boolean
+  doubleId: boolean,
+  label: string
 }
 
-export default function NamingsManager({namings,setNamings,doubleId}: NamingsManagerProps) {
+export default function NamingsManager({namings,setNamings,doubleId,label}: NamingsManagerProps) {
 
   const{ t } = useTranslation()
 
-  const [editItem,setEditItem] = useState<{index:number|undefined,id1:number,id2:number,name:string}>({index:undefined,id1:0,id2:0,name:""})
+  const [modal,setModal] = useState<{open:boolean,index:number|undefined,key:string,id1:string,id2:string,name:string}>({open:false,index:undefined,key:"",id1:"",id2:"",name:""})
 
-  const resetEditItem=()=>{
-    setEditItem({index:undefined,id1:0,id2:0,name:""})
+  const openAdd = ()=>{
+    setModal({open:true,index:undefined,key:"",id1:"",id2:"",name:""})
   }
 
-  const addItem = ()=>{
-    let ret = {...namings}
-
-    let id = ""+editItem.id1
+  const openEdit = (id:string,name:string,index:number)=>{
     if(doubleId){
-      id = id + "-" + editItem.id2
+      let arr = id.split("-")
+      setModal({open:true,index,key:id,id1:arr[0],id2:arr[1],name})
+    }else{
+      setModal({open:true,index,key:id,id1:id,id2:"",name})
     }
+  }
 
-    ret[id] = editItem.name
-    setNamings(ret)
-    resetEditItem()
-  };
+  const closeModal = ()=>{
+    setModal({open:false,index:undefined,key:"",id1:"",id2:"",name:""})
+  }
 
-  const saveItem = ()=>{
+  const modalSetId = (id:string,second:boolean)=>{
+    setModal(m=>({index:m.index,key:m.key,id1:second?m.id1:id,id2:second?id:m.id2,name:m.name,open:m.open}))
+  }
 
-    let id = ""+editItem.id1
+  const modalSetName = (name:string)=>{
+    setModal(m=>({index:m.index,key:m.key,id1:m.id1,id2:m.id2,name,open:m.open}))
+  }
+
+  const saveModal = ()=>{
+    let id = modal.id1
     if(doubleId){
-      id = id + "-" + editItem.id2
+      id = id + "-" + modal.id2
     }
 
     let ret: {[key: string]: string} = {}
-    Object.entries(namings).forEach(([k,v],i)=>{
-      if(editItem.index == i){
-        ret[id]=editItem.name
-      }else{
-        ret[k]=v
-      }
-    })
+    if(modal.index === undefined){
+      ret = {...namings}
+      ret[id] = modal.name
+    }else{
+      Object.entries(namings).forEach(([k,v],i)=>{
+        if(modal.index == i){
+          ret[id]=modal.name
+        }else{
+          ret[k]=v
+        }
+      })
+    }
 
     setNamings(ret)
-    resetEditItem()
-  };
-
-
-  const editItemSetId = (id:number,second:boolean)=>{
-    if(second) {
-      setEditItem({index: editItem.index, id1:editItem.id1, id2:id, name: editItem.name})
-    }else{
-      setEditItem({index: editItem.index, id1:id, id2:editItem.id2, name: editItem.name})
-    }
-  }
-
-  const editItemSetName = (name:string)=>{
-    setEditItem({index:editItem.index,id1:editItem.id1,id2:editItem.id2,name})
+    closeModal()
   }
 
   const deleteItem = (id:string)=>{
@@ -76,39 +80,35 @@ export default function NamingsManager({namings,setNamings,doubleId}: NamingsMan
     setNamings(ret)
   }
 
-  const internalSetEditItem = (id:string,name:string,index:number)=> {
-    if (doubleId) {
-      let arr = id.split("-")
-      setEditItem({index, id1:Number(arr[0]),id2:Number(arr[1]), name})
-    } else {
-      setEditItem({index, id1:Number(id), id2:0, name})
-    }
-  }
-
-  return <>
-    <div className="defaultFlex">
-      <TextField className={"Input default-margin"} label={doubleId ? t("common.device-sub")+" Id":"Id"} variant="outlined" type={"number"} value={editItem.id1} onChange={e=>editItemSetId(Number(e.target.value),false)}/>
-      {doubleId && <TextField className={"Input default-margin"} label="Id" variant="outlined" type={"number"} value={editItem.id2} onChange={e=>editItemSetId(Number(e.target.value),true)}/>}
-      <TextField className={"Input default-margin"} label={t("common.name")} variant="outlined" value={editItem.name} onChange={e=>editItemSetName(e.target.value)}/>
-      {editItem.index === undefined && <Button disabled={editItem.id1 < 0 || (doubleId && editItem.id2 < 0) || editItem.name === ""} onClick={addItem} variant="contained">{t("common.add")}</Button>}
-      {editItem.index !== undefined && <>
-          <Button onClick={saveItem} variant="contained">{t("common.save")}</Button>
-          <Button onClick={()=>resetEditItem()} variant="contained">{t("common.cancel")}</Button>
-        </>}
-    </div>
-    <div style={{marginTop: "10px",display:"flex",flexDirection:"column",gap:"10px"}}>
+  return <Stack spacing={2}>
+    <Stack direction="row" spacing={2} sx={{alignItems: "center"}}>
+      <SectionHeading>{label}</SectionHeading>
+      <Button variant="outlined" sx={{'& .button-label': {display: {xs: 'none', sm: 'inline'}}, '& .MuiButton-startIcon': {'@media (max-width:599.95px)': {marginRight: 0}}}} startIcon={<AddIcon/>} onClick={openAdd}>
+        <span className="button-label">{t("common.add")}</span>
+      </Button>
+    </Stack>
+    <Stack spacing={1}>
       {Object.entries(namings).map(([k,v],i) => {
         let arr:string[] = []
         if(doubleId){
           arr = k.split("-")
         }
-        return <div key={i} className="defaultFlex" style={{alignItems:"baseline"}}>
-          {doubleId ? <>DeviceId: {arr[0]}, Id: {arr[1]}, {t("common.name")}: {v}</> : <>Id: {k}, {t("common.name")}: {v}</>}
-          <Button onClick={() => internalSetEditItem(k,v,i)} variant="contained">{t("common.edit")}</Button>
-          <Button onClick={() => deleteItem(k)} variant="contained">{t("common.delete")}</Button>
-        </div>
+        return <NamingEntryRow key={i} name={v} id1={doubleId ? arr[0] : k} id2={doubleId ? arr[1] : undefined} onEdit={()=>openEdit(k,v,i)} onDelete={()=>deleteItem(k)}/>
       })}
-      </div>
-    </>
-
+    </Stack>
+    <NamingsModal
+      open={modal.open}
+      title={(modal.index === undefined ? t("common.add") : t("common.edit")) + " " + label}
+      doubleId={doubleId}
+      id1={modal.id1}
+      id2={modal.id2}
+      name={modal.name}
+      onIdChange={modalSetId}
+      onNameChange={modalSetName}
+      namings={namings}
+      originalKey={modal.key !== "" ? modal.key : undefined}
+      onSave={saveModal}
+      onClose={closeModal}
+    />
+  </Stack>
 }

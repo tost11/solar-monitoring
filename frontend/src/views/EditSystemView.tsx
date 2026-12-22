@@ -1,34 +1,13 @@
 import React, {useEffect, useState} from "react";
-import {
-  addBooleanStatus,
-  BooleanStatus,
-  deleteBooleanStatus,
-  EditSolarSystemDTO,
-  getSystemForEdit
-} from "../api/SolarSystemAPI";
+import {EditSolarSystemDTO, getSystemForEdit} from "../api/SolarSystemAPI";
 import {useParams} from "react-router-dom";
 import CreateSystemView from "./CreateSystemView";
-import Button from "@mui/material/Button";
-import Divider from "@mui/material/Divider";
-import TextField from "@mui/material/TextField";
-import ManagersOfTheSystem from "../Component/ManagersOfTheSystem";
-import SetStatusList from "../Component/SetStatusList";
-import TagModal from "../Component/TagModal";
-import {apiAddTagToSystem, apiRemoveTagFromSystem, TagDTO} from "../api/UserAPIFunctions";
-import TagView from "../Component/TagView";
-import {useTranslation} from "react-i18next";
-import TokenManagement from "../Component/TokenManagement";
 
 type EditSystemData = EditSolarSystemDTO & {id: string};
 
 export default function EditSystemView() {
-  const { t } = useTranslation();
 
   const [data, setData] = useState<EditSystemData | undefined>()
-  const [newStatusName, setNewStatusName] = useState<string>()
-  const [booleanStatus, setBooleanStatus] = useState<BooleanStatus[]>([])
-  const [statusLoading, setStatusLoading] = useState(false)
-  const [tagModalOpen, setTagModalOpen] = useState(false)
 
   const params = useParams()
 
@@ -36,9 +15,6 @@ export default function EditSystemView() {
     if (params.id) {
       getSystemForEdit(params.id).then((res) => {
         setData(res as EditSystemData)
-        if(res.status?.booleans){
-          setBooleanStatus(res.status.booleans)
-        }
       }).catch(err => {
         console.error("Error loading system for edit:", err)
         console.error("Error details:", err.message, err.stack)
@@ -46,138 +22,9 @@ export default function EditSystemView() {
     }
   }, [params.id])
 
-  const addTagToSystem = (tag:TagDTO)=>{
-    if (!data) {
-      return
-    }
-    apiAddTagToSystem(data.id,tag.id).then(()=>{
-      let newData = {...data}
-      if (!newData.tags) newData.tags = []
-      newData.tags.push(tag);
-      setData(newData);
-      setTagModalOpen(false)
-    })
-  }
-
-  const deleteTagFromSystem = (tag:TagDTO)=>{
-    if (!data) {
-      return
-    }
-    apiRemoveTagFromSystem(data.id,tag.id).then(()=>{
-      let newData = {...data}
-      let newTags: TagDTO[] = []
-      for (let t of newData.tags || []) {
-        if(t.id !== tag.id){
-          newTags.push(t);
-        }
-      }
-      newData.tags = newTags;
-      setData(newData);
-    })
-  }
-
-  const addToBooleanStatus = (newOne:BooleanStatus)=>{
-    let v = [...booleanStatus]
-    v.push(newOne)
-    setBooleanStatus(v)
-    setStatusLoading(false)
-    setNewStatusName("")
-  }
-
-  const internalDeleteBooleanStatus = (systemId:string,status:BooleanStatus)=>{
-    setStatusLoading(true)
-    deleteBooleanStatus(systemId,status.name).then(()=>{
-      let arr: BooleanStatus[] = []
-      booleanStatus.forEach(v=>{
-        if(v.name !== status.name){
-          arr.push(v)
-        }
-      })
-      setBooleanStatus(arr)
-      setStatusLoading(false)
-    }).catch(()=>{
-      setStatusLoading(false)
-    })
-  }
-
   if (!data) {
     return <div>Loading...</div>
   }
 
-  return (
-    <div>
-      <CreateSystemView data={data}/>
-
-      {data.tokens && (
-        <div style={{margin:"10px"}}>
-          <TokenManagement systemId={data.id} initialTokens={data.tokens} />
-        </div>
-      )}
-
-      <Divider/>
-      <h3>{t("views.edit_system.status_header")}</h3>
-      <h4>{t("views.edit_system.status_existing")}</h4>
-      <SetStatusList
-        booleanStatus={booleanStatus}
-        systemId={data.id}
-        internalSetBooleanStatus={setBooleanStatus}
-        internalDeleteBooleanStatus={internalDeleteBooleanStatus}
-        loading={statusLoading}
-        setLoading={setStatusLoading}
-      />
-
-      <h4>{t("views.edit_system.status_add_header")}</h4>
-      <div className="defaultFlex">
-        <TextField
-          className={"Input default-margin"}
-          type="text"
-          name="systemName"
-          label={t("views.edit_system.tag_label")}
-          value={newStatusName || ""}
-          onChange={event => setNewStatusName(event.target.value)}
-        />
-        <Button
-          disabled={newStatusName == undefined || newStatusName.length == 0 || statusLoading}
-          variant="contained"
-          onClick={() => {
-            setStatusLoading(true)
-            addBooleanStatus(data.id, newStatusName!).then(addToBooleanStatus).catch(() => {
-              setStatusLoading(false)
-            })
-          }}
-        >
-          {t("views.edit_system.status_add")}
-        </Button>
-      </div>
-
-      <Divider/>
-      <h4>{t("views.edit_system.tag_header")}</h4>
-      <TagModal
-        addTag={addTagToSystem}
-        open={tagModalOpen}
-        currentTags={data.tags || []}
-        onClose={()=>setTagModalOpen(false)}
-      />
-      <TagView showDelete tags={data.tags || []} onDelete={deleteTagFromSystem}/>
-      <Button variant="outlined" onClick={()=>setTagModalOpen(true)}>
-        {t("views.edit_system.tag_add")}
-      </Button>
-
-      {data.managers && (
-        <div style={{marginTop: "10px"}}>
-          <Divider/>
-          <h3>{t("views.edit_system.permission_header")}</h3>
-          <div style={{
-            backgroundColor: "whitesmoke",
-            overflow: "scroll",
-            maxHeight: "400px",
-            width: "40%",
-            justifyContent: "center"
-          }}>
-            <ManagersOfTheSystem initManagers={data.managers} systemId={data.id}/>
-          </div>
-        </div>
-      )}
-    </div>
-  )
+  return <CreateSystemView data={data}/>
 }

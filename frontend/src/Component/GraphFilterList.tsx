@@ -1,12 +1,14 @@
 import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
 import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
-import IconButton from "@mui/material/IconButton";
-import DeleteIcon from "@mui/icons-material/Delete";
+import Stack from "@mui/material/Stack";
+import AddIcon from "@mui/icons-material/Add";
 import React, {useState} from "react";
 import {useTranslation} from "react-i18next";
+import SectionHeading from "./SystemForm/SectionHeading";
 
 interface GraphFilterListProps{
   filters: string[],
@@ -23,27 +25,15 @@ export default function GraphFilterList({filters, onAdd, onDelete, loading, avai
 
   const unusedFilters = availableFilters.filter(f => !filters.includes(f));
 
-  return <div>
-    <h4>{t("views.create_system.graph_filters_existing")}</h4>
-    {filters.length > 0 && <div style={{display: "flex", flexDirection: "row", flexWrap: "wrap", gap: "8px", marginTop: "10px"}}>
-      {filters.map((filter,i)=><div key={i} style={{
-        display: "flex",
-        alignItems: "center",
-        backgroundColor: "#e3f2fd",
-        borderRadius: "16px",
-        padding: "4px 8px 4px 12px",
-        border: "1px solid #90caf9"
-      }}>
-        <span style={{marginRight: "4px"}}>{t("graph_filter." + filter)}</span>
-        <IconButton size="small" disabled={loading} onClick={()=>onDelete(filter)} style={{padding: "4px"}}>
-          <DeleteIcon fontSize="small"/>
-        </IconButton>
-      </div>)}
-    </div>
-    }
+  return <Stack spacing={2}>
+    <SectionHeading>{t("views.create_system.graph_filters_existing")}</SectionHeading>
+    {filters.length > 0 ? <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: "wrap", rowGap: "4px"}}>
+      {filters.map((filter,i)=><Chip key={i} size="small" label={t("graph_filter." + filter)}
+        onDelete={loading ? undefined : () => onDelete(filter)}/>)}
+    </Stack> : null}
 
-    <h4>{t("views.create_system.graph_filters_add")}</h4>
-    <div className="defaultFlex" style={{alignItems: "center"}}>
+    <SectionHeading>{t("views.create_system.graph_filters_add")}</SectionHeading>
+    <Stack direction="row" spacing={2} useFlexGap sx={{flexWrap: "wrap", alignItems: "center", rowGap: "8px"}}>
       <FormControl style={{minWidth: "250px"}}>
         <InputLabel>{t("views.create_system.graph_filters_filter_name")}</InputLabel>
         <Select
@@ -61,7 +51,8 @@ export default function GraphFilterList({filters, onAdd, onDelete, loading, avai
       </FormControl>
       <Button
         disabled={!selectedFilter || loading}
-        variant="contained"
+        variant="outlined"
+        startIcon={<AddIcon/>}
         onClick={() => {
           onAdd(selectedFilter);
           setSelectedFilter("");
@@ -69,6 +60,6 @@ export default function GraphFilterList({filters, onAdd, onDelete, loading, avai
       >
         {t("views.create_system.graph_filters_add_button")}
       </Button>
-    </div>
-  </div>
+    </Stack>
+  </Stack>
 }

@@ -390,7 +390,7 @@ export function addBooleanStatus(systemId:string,name: string):Promise<BooleanSt
   return doRequest<BooleanStatus>(window.location.origin+"/api/system/status/"+systemId+"?name="+name,"PUT")
 }
 
-export function deleteBooleanStatus(systemId:string,name?: string):Promise<void>{
+export function deleteBooleanStatus(systemId:string,name: string):Promise<void>{
   return doRequestNoBody(window.location.origin+"/api/system/status/"+systemId+"?name="+name,"DELETE")
 }
 

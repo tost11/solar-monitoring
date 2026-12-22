@@ -1,11 +1,14 @@
 import React, {useContext, useEffect} from "react";
 import {deleteMangerRelation, ManagerDTO, setManageUser} from "../api/SolarSystemAPI";
-import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
+import FormControl from "@mui/material/FormControl";
 import IconButton from "@mui/material/IconButton";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import type { SelectChangeEvent } from "@mui/material/Select";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import DeleteIcon from '@mui/icons-material/Delete';
 import {UserContext} from "../context/UserContext";
 import {useTranslation} from "react-i18next";
@@ -17,10 +20,11 @@ interface ManagerComponentProps{
 }
 export default function ManagerComponent({manager,systemId,setListOfManagers}:ManagerComponentProps){
 
-  var  { t } = useTranslation()
+  const { t } = useTranslation()
 
   const [role, setRole] = React.useState(manager.role)
   const login = useContext(UserContext);
+  const isSelf = login?.id === manager.id;
 
   useEffect(()=>{
     if(role!=manager.role) {
@@ -31,16 +35,14 @@ export default function ManagerComponent({manager,systemId,setListOfManagers}:Ma
   const deleteManager = () => {
     deleteMangerRelation(manager.id,systemId).then((r)=>setListOfManagers(r.managers))
   }
-  return(<div className={login?.id===manager.id?"default-margin  DisabledMangerList":"default-margin ManagerListElement"}>
-    <div style={{justifySelf:"flex-start",width:"90%", flexDirection:"row" ,display:"flex"}} className={"default-margin"}>
-      <h1 >{manager.userName}</h1>
-      {login?.id===manager.id&&<h3 style={{alignSelf:"flex-end" ,color:"red"}}>{t("components.manager.you")}</h3>}
-    </div>
-
-    <RolePicker role={role} setRole={setRole}/>
-    <IconButton onClick={()=>deleteManager()}><DeleteIcon/></IconButton>
-
-  </div>)
+  return(<Stack direction="row" spacing={1} useFlexGap sx={{alignItems: "center", flexWrap: "wrap", border: 1, borderColor: "divider", borderRadius: 1, backgroundColor: "background.paper", px: "5px", py: "5px", ...(isSelf && {pointerEvents: "none", opacity: 0.6})}}>
+    <Typography variant="body1" sx={{fontWeight: "bold", flexGrow: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis"}}>{manager.userName}</Typography>
+    {isSelf && <Chip label={t("components.manager.you")} size="small" variant="outlined" sx={{flexShrink: 0}}/>}
+    <Stack direction="row" spacing={1} useFlexGap sx={{alignItems: "center", flexShrink: 0, marginLeft: "auto"}}>
+      <RolePicker role={role} setRole={setRole}/>
+      <IconButton size="small" onClick={()=>deleteManager()}><DeleteIcon fontSize="small"/></IconButton>
+    </Stack>
+  </Stack>)
 }
 interface RolePickerProps{
   role:string
@@ -49,26 +51,25 @@ interface RolePickerProps{
 
 function RolePicker ({role,setRole}:RolePickerProps){
 
-  var { t } = useTranslation()
+  const { t } = useTranslation()
+  const labelId = React.useId();
 
   const handleChange = (event: SelectChangeEvent) => {
     setRole(event.target.value)
   }
 
-  return <Box>
-    <InputLabel id="demo-simple-select-label">{t("components.manager.permissions")}</InputLabel>
+  return <FormControl size="small" sx={{mt: "4px"}}>
+    <InputLabel id={labelId}>{t("components.manager.permissions")}</InputLabel>
     <Select
-      labelId="demo-simple-select-label"
-      id="demo-simple-select"
+      labelId={labelId}
       value={role}
-      label="select role"
+      label={t("components.manager.permissions")}
       onChange={handleChange}
+      sx={{minWidth: 150}}
     >
-
-      <MenuItem value={"VIEW"}>View</MenuItem>
-      <MenuItem value={"MANAGE"}>Manage</MenuItem>
-      <MenuItem value={"ADMIN"}>Admin</MenuItem>
+      <MenuItem value={"VIEW"}>{t("components.manager.view")}</MenuItem>
+      <MenuItem value={"MANAGE"}>{t("components.manager.manage")}</MenuItem>
+      <MenuItem value={"ADMIN"}>{t("components.manager.admin")}</MenuItem>
     </Select>
-  </Box>
-
+  </FormControl>
 }

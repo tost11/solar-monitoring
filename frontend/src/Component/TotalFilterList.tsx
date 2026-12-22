@@ -1,5 +1,5 @@
-import IconButton from "@mui/material/IconButton";
-import DeleteIcon from "@mui/icons-material/Delete";
+import Chip from "@mui/material/Chip";
+import Stack from "@mui/material/Stack";
 import React from "react";
 
 interface TotalFilterListProps{
@@ -9,15 +9,11 @@ interface TotalFilterListProps{
 }
 
 export default function TotalFilterList({filters, onDelete, loading}:TotalFilterListProps) {
-  return <div>
-    {filters.length > 0 && <div style={{display: "flex",flexDirection: "column",flexWrap: "wrap"}}>
-      {filters.map((filter,i)=><div key={i}>
-        <div style={{marginLeft: "10px",marginRight: "10px", display: "flex", alignItems: "center"}}>
-          <span>{filter}</span>
-          <IconButton disabled={loading} onClick={()=>onDelete(filter)}><DeleteIcon/></IconButton>
-        </div>
-      </div>)}
-    </div>
-    }
-  </div>
+  if (filters.length === 0) {
+    return null;
+  }
+  return <Stack direction="row" spacing={1} useFlexGap sx={{flexWrap: "wrap", rowGap: "4px"}}>
+    {filters.map((filter,i)=><Chip key={i} size="small" label={filter}
+      onDelete={loading ? undefined : () => onDelete(filter)}/>)}
+  </Stack>
 }

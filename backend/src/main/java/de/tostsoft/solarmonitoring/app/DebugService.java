@@ -25,6 +25,9 @@ import de.tostsoft.solarmonitoring.lib.model.enums.TokenPurpose;
 import de.tostsoft.solarmonitoring.lib.repository.RegisterUserRepository;
 import de.tostsoft.solarmonitoring.lib.repository.SolarSystemRepository;
 import de.tostsoft.solarmonitoring.lib.repository.UserRepository;
+import de.tostsoft.solarmonitoring.lib.model.Tag;
+import de.tostsoft.solarmonitoring.lib.repository.TagRepository;
+import org.springframework.data.domain.Sort;
 import de.tostsoft.solarmonitoring.app.service.*;
 import de.tostsoft.solarmonitoring.lib.service.AesGcmService;
 import jakarta.annotation.PostConstruct;
@@ -87,6 +90,11 @@ public class DebugService{
     SolarSystemRepository solarSystemRepository;
     @Autowired
     private RegisterUserRepository registerUserRepository;
+    @Autowired
+    private TagRepository tagRepository;
+    @Autowired
+    private TagService tagService;
+    private int systemCounter = 0;
 
     public SolarSystem addSystem(User user,SolarSystemType type){
         return addSystem(user,type, system+" "+type);
@@ -121,7 +129,70 @@ public class DebugService{
             .createdAt(LocalDateTime.now())
             .build());
         solarSystemRepository.save(system);
+        assignDebugTags(system);
         return system;
+    }
+
+    private void seedTags() {
+        createTagIfMissing("Home Roof", "#4caf50", true);
+        createTagIfMissing("Balcony", "#2196f3", false);
+        createTagIfMissing("Garage", "#ff9800", true);
+        createTagIfMissing("Carport", "#9c27b0", false);
+        createTagIfMissing("Workshop", "#795548", false);
+        createTagIfMissing("Guest House", "#00bcd4", true);
+        createTagIfMissing("Barn", "#8bc34a", false);
+        createTagIfMissing("South Field", "#ffc107", true);
+        createTagIfMissing("North Field", "#607d8b", false);
+        createTagIfMissing("Backup System", "#e91e63", true);
+    }
+
+    private void createTagIfMissing(String name, String color, boolean showOnStartPage) {
+        if (tagRepository.countByName(StringUtils.lowerCase(name)) > 0) {
+            return;
+        }
+        tagService.createTag(Tag.builder()
+                .viewName(name)
+                .name(StringUtils.lowerCase(name))
+                .locked(false)
+                .color(color)
+                .showOnStartPage(showOnStartPage)
+                .showStartPageAggregation(true)
+                .build());
+    }
+
+    private void seedTestUser(String username, String password, String mail) {
+        if (userRepository.findByName(StringUtils.lowerCase(username)) != null) {
+            return;
+        }
+        var captcha = captchaService.generageCaptcha();
+        var registerUser = userService.registerUser(new UserRegisterDTO(username, password, captcha.getBase64Image(), captcha.getText(), mail));
+        userService.activateUser(registerUser.getId());
+    }
+
+    private void assignDebugTags(SolarSystem system) {
+        if (system.getTags() == null) {
+            system.setTags(new ArrayList<>());
+        }
+        var tags = tagRepository.findAll(Sort.by(Sort.Direction.ASC, "id"));
+        if (tags.isEmpty()) {
+            return;
+        }
+        int creationNumber = systemCounter++;
+        addTagIfMissing(system, tags.get(0));
+        if (tags.size() > 1) {
+            Tag additional = tags.get(1 + (creationNumber % (tags.size() - 1)));
+            addTagIfMissing(system, additional);
+        }
+    }
+
+    private void addTagIfMissing(SolarSystem system, Tag tag) {
+        for (Tag existing : system.getTags()) {
+            if (StringUtils.equals(existing.getId(), tag.getId())) {
+                return;
+            }
+        }
+        system.getTags().add(tag);
+        solarSystemRepository.save(system);
     }
 
     public User crateTestUserWithSystem(SolarSystemType type) {
@@ -775,7 +846,10 @@ public class DebugService{
             return;
         }
 
+        seedTags();
         var user = crateTestUserWithSystem(null);
+        seedTestUser("testuser", "testtest", "testuser@local.host");
+        seedTestUser("testuser2", "testtest", "testuser2@local.host");
 
         //influxTaskService.runAllInitialTasks();
 

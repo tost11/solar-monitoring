@@ -12,16 +12,17 @@ interface SolarSystemTypeSelectProps {
   setSelected: (type?:SolarSystemType)=>void,
   renderClear?: boolean,
   fontSize: "inherit" | "large" | "medium" | "small",
-  preferredWidth?: string
+  preferredWidth?: string,
+  fullWidth?: boolean
 }
 
-export default function SolarSystemTypeSelect({preferredWidth,selected,setSelected,renderClear,fontSize}: SolarSystemTypeSelectProps) {
+export default function SolarSystemTypeSelect({preferredWidth,selected,setSelected,renderClear,fontSize,fullWidth}: SolarSystemTypeSelectProps) {
 
   var { t } = useTranslation();
 
-  return <div style={{margin:"auto",display:"flex"}}>
+  return <div style={fullWidth ? {width: "100%", display: "flex"} : {margin:"auto",display:"flex"}}>
     <Select
-      style={{minWidth:"100px",maxWidth:preferredWidth}}
+      style={fullWidth ? {width: "100%"} : {minWidth:"100px",maxWidth:preferredWidth}}
       value={selected ?? ""}
       displayEmpty
       onChange={(ev)=>setSelected((ev.target.value as string) === "" ? undefined : ev.target.value as SolarSystemType)}
