@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -25,6 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class PasswordResetIntegrationTest extends AppBaseTest {
 
@@ -328,6 +330,49 @@ public class PasswordResetIntegrationTest extends AppBaseTest {
 
         var mail = mailHogResponse.getMailList().get(0);
         assertThat(mail.getTo()).contains("testuser@local.host");
+    }
+
+    @Test
+    public void passwordResetRequest_blankUsernameRejected() {
+        var dto = new PasswordResetRequestDTO();
+        dto.setUsernameOrEmail(" ");
+        dto.setCaptchaImage("image");
+        dto.setCaptchaText("12345");
+
+        var ex = assertThrows(HttpClientErrorException.class,
+                () -> doRestRequest("/api/user/password-reset/request", dto, HttpMethod.POST));
+        assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    public void passwordResetConfirm_blankTokenRejected() {
+        var dto = new PasswordResetConfirmDTO();
+        dto.setToken(" ");
+        dto.setNewPassword("NewPassword123!");
+
+        var ex = assertThrows(HttpClientErrorException.class,
+                () -> doRestRequest("/api/user/password-reset/confirm", dto, HttpMethod.POST));
+        assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    public void passwordResetConfirm_weakPasswordRejected() {
+        var user = addUser(false, "testuser");
+        var token = PasswordResetToken.builder()
+            .userId(user.getId())
+            .token(UUID.randomUUID().toString())
+            .createdAt(Instant.now())
+            .expiresAt(Instant.now().plus(1, ChronoUnit.HOURS))
+            .build();
+        passwordResetTokenRepository.save(token);
+
+        var dto = new PasswordResetConfirmDTO();
+        dto.setToken(token.getToken());
+        dto.setNewPassword("password");
+
+        var ex = assertThrows(HttpClientErrorException.class,
+                () -> doRestRequest("/api/user/password-reset/confirm", dto, HttpMethod.POST));
+        assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     private Captcha getCaptchaForTest() {

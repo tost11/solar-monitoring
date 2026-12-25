@@ -1,4 +1,4 @@
-package de.tostsoft.solarmonitoring.app.controller;
+package de.tostsoft.solarmonitoring.app.user;
 
 import de.tostsoft.solarmonitoring.app.AppBaseTest;
 import de.tostsoft.solarmonitoring.app.dtos.users.PasswordResetConfirmDTO;
@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-public class UserControllerPasswordResetTest extends AppBaseTest {
+public class UserPasswordResetTest extends AppBaseTest {
 
     @MockBean
     private PasswordResetService passwordResetService;

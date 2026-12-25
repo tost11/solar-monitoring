@@ -1,5 +1,6 @@
 package de.tostsoft.solarmonitoring.app.dtos.solarsystem.sharelink;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,5 +18,6 @@ public class ShareResolveRequestDTO {
     private String systemId;
 
     @NotBlank
+    @Schema(writeOnly = true, description = "Share link secret. Input only.")
     private String secret;
 }

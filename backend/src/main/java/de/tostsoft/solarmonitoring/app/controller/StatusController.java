@@ -1,5 +1,7 @@
 package de.tostsoft.solarmonitoring.app.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.influxdb.query.FluxRecord;
 import com.influxdb.query.FluxTable;
 import de.tostsoft.solarmonitoring.app.dtos.status.AllStatusResponseDTO;
@@ -20,6 +22,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @RestController
+@Tag(name = "Status", description = "Remote boolean statuses (ClientToken header required)")
 @Validated
 @RequestMapping("/api/status")
 public class StatusController {

@@ -1,5 +1,6 @@
 package de.tostsoft.solarmonitoring.app.dtos.users;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
@@ -14,6 +15,7 @@ public class UserLoginDTO {
   private String name;
 
   @NotNull
+  @Schema(writeOnly = true, description = "Account password. Input only.")
   private String password;
 
 

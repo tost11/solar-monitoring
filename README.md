@@ -12,6 +12,19 @@ Some Features are:
 
 One hosted instance is [here](https://solar.pihost.org) check out how it looks in production.
 
+## API Documentation
+The REST API is documented using OpenAPI/Swagger.
+
+- [OpenAPI specification (JSON)](docs/openapi.json) — view directly on GitHub or import into [Swagger Editor](https://editor.swagger.io) or [Redoc](https://redoc.ly) for rendered documentation.
+- Local development: start the backend with the `local` profile and open http://localhost:8050/swagger-ui/index.html
+- QA environment: https://solar.pihost.org/swagger-ui/index.html
+- Swagger docs are **disabled in production by default**. The QA environment enables them via the environment variables `SPRINGDOC_API_DOCS_ENABLED=true` and `SPRINGDOC_SWAGGER_UI_ENABLED=true`.
+
+To regenerate the static specification after API changes, start the backend with the `local` profile and run:
+```bash
+curl http://localhost:8050/v3/api-docs > docs/openapi.json
+```
+
 ## Design
 The software is split up in multiple applications and databases.
 

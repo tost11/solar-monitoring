@@ -1,5 +1,7 @@
 package de.tostsoft.solarmonitoring.app.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import de.tostsoft.solarmonitoring.app.service.ProxyService;
 import de.tostsoft.solarmonitoring.lib.dtos.proxy.ProxySystemsDTO;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+@Tag(name = "Proxy", description = "Failover proxy endpoints (proxyToken header required)")
 @RestController
 @RequestMapping("/api/proxy")
 public class ProxyController {

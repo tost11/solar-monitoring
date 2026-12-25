@@ -1,5 +1,7 @@
 package de.tostsoft.solarmonitoring.app.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import de.tostsoft.solarmonitoring.app.ClientIp;
 import de.tostsoft.solarmonitoring.app.Converter;
 import de.tostsoft.solarmonitoring.app.dtos.GenericDataDTO;
@@ -43,6 +45,7 @@ import java.util.regex.Pattern;
 
 
 @RestController
+@Tag(name = "Users", description = "User registration, login, profile, notifications and password reset")
 @Validated
 @RequestMapping("/api/user")
 public class UserController {
@@ -180,7 +183,7 @@ public class UserController {
 
     //endpoint only allowed to called by admins to change user settings
     @PostMapping("/admin/edit")
-    public UserForAdminDTO editUser(@RequestBody EditUserForAdminDTO userDTO) {
+    public UserForAdminDTO editUser(@RequestBody @Valid EditUserForAdminDTO userDTO) {
         var user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         if (!user.getIsAdmin()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Action not permitted");

@@ -57,6 +57,12 @@ spring:
   cache:
     type: caffeine
     caffeine:
-      spec: maximumSize=500,expireAfterWrite=300s
+      spec: expireAfterWrite=300s
     cache-names:
       - tagAggregationPublic
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

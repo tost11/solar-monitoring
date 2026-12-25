@@ -1,5 +1,6 @@
 package de.tostsoft.solarmonitoring.app.controller;
 
+
 import de.tostsoft.solarmonitoring.app.Converter;
 import de.tostsoft.solarmonitoring.app.dtos.tags.AdminTagDTO;
 import de.tostsoft.solarmonitoring.app.dtos.tags.CreateTagDTO;
@@ -34,6 +35,7 @@ import java.util.regex.Pattern;
 
 import static de.tostsoft.solarmonitoring.app.Converter.*;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name = "Tags", description = "Tag management, start page and tag aggregation")
 @RestController
 @RequestMapping("/api/tags")
 public class TagController {

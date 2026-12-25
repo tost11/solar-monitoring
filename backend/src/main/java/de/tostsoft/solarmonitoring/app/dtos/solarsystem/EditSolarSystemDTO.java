@@ -6,8 +6,10 @@ import de.tostsoft.solarmonitoring.app.dtos.solarsystem.token.AccessTokenRespons
 import de.tostsoft.solarmonitoring.app.dtos.tags.TagDTO;
 import de.tostsoft.solarmonitoring.lib.model.enums.PublicMode;
 import de.tostsoft.solarmonitoring.lib.model.enums.SolarSystemType;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
@@ -22,7 +24,7 @@ public class EditSolarSystemDTO {
 
     private String id;
 
-    @Size(max=1000)
+    @Pattern(regexp = "^([A-Za-z0-9]{2,8})?$", message = "shortener must be 2-8 alphanumeric characters or empty")
     private String shortener;
 
     @NotNull
@@ -46,7 +48,8 @@ public class EditSolarSystemDTO {
     @Valid
     private NamingsDTO namings;
 
-    @Size(max=1000)
+    @Size(max = 1000)
+    @Pattern(regexp = "^(\\s*\\d+\\s*(,\\s*\\d+\\s*)*)?$", message = "deyeSunSerialNumbers must be comma-separated numeric serial numbers or empty")
     private String deyeSunSerialNumbers;
 
     private Boolean calculateCombinedValuesAfterwards;

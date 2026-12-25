@@ -1,5 +1,6 @@
 package de.tostsoft.solarmonitoring.app.dtos.solarsystem.sharelink;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -18,6 +19,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 public class ShareLinkCreateDTO {
+    @Schema(writeOnly = true, description = "Custom secret for the share link (manual mode). Input only.")
     private String secret;
 
     @NotNull

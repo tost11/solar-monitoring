@@ -1,5 +1,7 @@
 package de.tostsoft.solarmonitoring.app.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -36,6 +38,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @RestController
+@Tag(name = "Influx data", description = "Time-series data queries (single and combined systems)")
 @Validated
 @RequestMapping("/api/influx")
 public class InfluxController {

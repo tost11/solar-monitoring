@@ -1,5 +1,7 @@
 package de.tostsoft.solarmonitoring.app.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.tostsoft.solarmonitoring.app.dtos.MultDataResponseDTO;
@@ -40,6 +42,7 @@ import java.util.stream.Collectors;
 import static de.tostsoft.solarmonitoring.app.controller.SolarDataConverter.MAX_MULT_REQUEST_SAMPLES_SIZE;
 import static de.tostsoft.solarmonitoring.app.controller.SolarDataConverter.setGenericInfluxPointBaseClassAttributes;
 
+@Tag(name = "Data push", description = "Device data-push endpoints (ClientToken header required)")
 @RestController
 public class SolarDataController extends BaseSolarDataController {
 

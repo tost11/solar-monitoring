@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -39,11 +40,18 @@ public class JwtRequestFilter extends OncePerRequestFilter {
       return;
     }
 
-    final var cookie = WebUtils.getCookie(request, "jwt");
+    String jwt = null;
+    final var authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
+    if (StringUtils.isNotBlank(authHeader) && authHeader.startsWith("Bearer ")) {
+      jwt = authHeader.substring(7);
+    } else {
+      final var cookie = WebUtils.getCookie(request, "jwt");
+      if (cookie != null) {
+        jwt = cookie.getValue();
+      }
+    }
 
-    if (cookie != null && cookie.getValue() != null /*&& cookie.getValue().startsWith("Bearer ")*/) {
-      //var jwt = cookie.getValue().substring(7);
-      var jwt = cookie.getValue();
+    if (StringUtils.isNotBlank(jwt)) {
       try{
         var name = jwtUtil.extractUsername(jwt);
         if (name != null) {

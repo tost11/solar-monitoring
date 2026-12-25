@@ -1,5 +1,6 @@
 package de.tostsoft.solarmonitoring.app.controller;
 
+
 import de.tostsoft.solarmonitoring.app.Converter;
 import de.tostsoft.solarmonitoring.app.configuration.TaskSchedulerConfiguration;
 import de.tostsoft.solarmonitoring.app.dtos.AddManagerDTO;
@@ -50,6 +51,7 @@ import static de.tostsoft.solarmonitoring.lib.utils.MyStringUtils.quoteRegExSpec
 
 
 @RestController//needs to be restController even if some restquest not rest
+@io.swagger.v3.oas.annotations.tags.Tag(name = "Systems", description = "System management, search, tags, managers, tokens, share links and statuses")
 @Validated
 @RequestMapping("/api/system")
 public class SolarSystemController {
@@ -313,7 +315,7 @@ public class SolarSystemController {
     }
 
     @PostMapping( "/addManageBy")
-    public List<ManagerDTO> setMangeUser (@RequestBody AddManagerDTO addManagerDTO) {
+    public List<ManagerDTO> setMangeUser (@RequestBody @Valid AddManagerDTO addManagerDTO) {
         var system = solarSystemService.getSystemWithFullAccessOrThrow(addManagerDTO.getSystemId());
         var managerOpt = userRepository.findById(addManagerDTO.getId());
         if(managerOpt.isEmpty()){

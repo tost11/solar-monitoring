@@ -56,3 +56,9 @@ monitoring:
   mail: "exampleuser@local.host"
 
 api.endpoints.aes-gcm.enabled: true
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

@@ -1,7 +1,10 @@
 package de.tostsoft.solarmonitoring.app.dtos.solarsystem;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
@@ -14,7 +17,10 @@ import java.time.ZonedDateTime;
 @NoArgsConstructor
 public class SystemInformationsDTO {
     @NotNull
+    @Pattern(regexp = "^[A-Za-z0-9_\\-äüöÄÜÖßé ]{3,30}$", message = "name must be 3-30 characters: letters, digits, _, -, umlauts, é and spaces")
     private String name;
+
+    @Pattern(regexp = "^[A-Za-z0-9_\\-äüöÄÜÖßé ]{3,30}$", message = "publicName must be 3-30 characters: letters, digits, _, -, umlauts, é and spaces")
     private String publicName;
 
     @Size(max = 300, message = "Description cannot exceed 300 characters")
@@ -31,9 +37,11 @@ public class SystemInformationsDTO {
 
     private ZonedDateTime buildingDate;
 
-    @Min(0)
+    @Positive(message = "electricityPrice must be greater than 0 when set")
+    @Schema(description = "Must be greater than 0 when set. Null when omitted.")
     private Float electricityPrice;
 
-    @Min(0)
+    @Positive(message = "electricityPriceFeedIn must be greater than 0 when set")
+    @Schema(description = "Must be greater than 0 when set. Null when omitted.")
     private Float electricityPriceFeedIn;
 }

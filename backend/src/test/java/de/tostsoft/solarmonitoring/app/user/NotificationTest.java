@@ -10,8 +10,12 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.Collections;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class NotificationTest extends AppBaseTest {
 
@@ -46,5 +50,21 @@ public class NotificationTest extends AppBaseTest {
         system = solarSystemRepository.findById(system.getId()).orElseThrow();
         Assertions.assertThat(system.getNotifier()).hasSize(1);
         Assertions.assertThat(system.getNotifier().get(0).getId()).isEqualTo(notification.getId());
+    }
+
+    @Test
+    void testInvalidEmailRejected() {
+        var user = addUser(true);
+        var system = addSolarSystemForUser(user, SolarSystemType.GRID);
+        var jwt = signIn();
+
+        var dto = new CreateNotificationDTO();
+        dto.setValue("not-an-email");
+        dto.setType(NotificationType.Mail);
+        dto.setId(system.getId());
+
+        var ex = assertThrows(HttpClientErrorException.class,
+                () -> doRestRequest("api/user/notification", dto, HttpMethod.POST, Collections.singletonMap("Cookie", "jwt=" + jwt)));
+        Assertions.assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 }

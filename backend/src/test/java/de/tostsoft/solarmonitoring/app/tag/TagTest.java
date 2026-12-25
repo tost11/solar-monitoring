@@ -199,7 +199,7 @@ public class TagTest extends AppBaseTest {
         addUser(false);
         var jwt = signIn();
 
-        var dto = CreateTagDTO.builder().name("test").color("#fffffff").locked(false).showOnStartPage(false).showStartPageAggregation(false).build();
+        var dto = CreateTagDTO.builder().name("test").color("#ffffff").locked(false).showOnStartPage(false).showStartPageAggregation(false).build();
 
         var ex = assertThrows(HttpClientErrorException.class,()-> doRestRequest("api/tags",dto, HttpMethod.POST, Collections.singletonMap("Cookie","jwt="+jwt)));
         Assertions.assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
